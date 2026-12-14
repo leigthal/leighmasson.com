@@ -115,12 +115,20 @@
 .cs-layout .vision-showcase .vision-scroll-cue span { margin-left: .7rem; }
 
 /* Only enable the long, pinned entrance after both scene images are ready. */
-.cs-layout .vision-showcase.is-vision-ready .vision-entry { height: calc(var(--vision-height) * 3); }
+.cs-layout .vision-showcase.is-vision-ready .vision-entry {
+  height: calc(var(--vision-height) * 3);
+  pointer-events: none;
+}
+/* The script places the enhanced stage inside the full-scene sticky backdrop.
+   Its original entry remains a scroll spacer; fast input cannot release the
+   image's clip before the timed zoom has finished. */
 .cs-layout .vision-showcase.is-vision-ready .vision-entry-stage {
-  position: sticky;
-  top: var(--vision-nav-height);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   height: var(--vision-height);
   min-height: 0;
+  pointer-events: none;
 }
 .cs-layout .vision-showcase.is-vision-ready .vision-headset {
   transform: translateY(var(--headset-y, 90svh)) scale(var(--headset-scale, .9));
@@ -290,9 +298,8 @@
 
 /* Keep both layers in the same viewport throughout forward and reverse playback.
    Their document spacers remain intact, so scrolling never relocates live windows. */
-/* The headset keeps native sticky positioning throughout its lifecycle.
-   Switching it between fixed and sticky makes WebKit drop its painted layer
-   at the upward-scroll handoff. Native sticky releases continuously. */
+/* The background and headset share one native sticky viewport throughout
+   forward/reverse playback and release together at the section boundary. */
 .cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
   position: fixed;
   top: var(--vision-nav-height);

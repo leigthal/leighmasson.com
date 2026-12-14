@@ -5,6 +5,7 @@
   root.visionCleanup?.();
 
   const entry = root.querySelector('.vision-entry');
+  const backdrop = root.querySelector('.vision-backdrop');
   const stage = root.querySelector('.vision-entry-stage');
   const featureTrack = root.querySelector('.vision-feature-track');
   const featureStage = root.querySelector('.vision-feature-stage');
@@ -15,7 +16,7 @@
   const articles = [...root.querySelectorAll('.feature-article')];
   const links = [...root.querySelectorAll('.feature-nav a')];
   const navigation = document.querySelector('.portfolio-nav');
-  if (!entry || !stage || !headset || !room || !featureTrack || !featureStage || !featureStory || !articles.length) return;
+  if (!entry || !backdrop || !stage || !headset || !room || !featureTrack || !featureStage || !featureStory || !articles.length) return;
 
   // Percentages refer to headset progress; scrolling hands off to a timer at commitAt.
   const timing = { riseEnd: .36, holdEnd: .5, finalScale: 5.2, startScale: .9, environmentStart: .64, commitAt: .32, iconStart: .8, automaticDuration: 1800, reverseCommitAt: .8, reverseDuration: 1400 };
@@ -252,7 +253,13 @@
   };
   const configure = () => {
     tabTransition = null;
-    root.classList.toggle('is-vision-ready', mediaReady && !reduced.matches);
+    const visionEnabled = mediaReady && !reduced.matches;
+    // The timed entrance can outlast the entry's scroll runway. Keep its image
+    // inside the background's full-scene sticky viewport, so a fast scroll
+    // cannot move just the headset's clipping box offscreen mid-animation.
+    const sceneParent = visionEnabled ? backdrop : entry;
+    if (stage.parentElement !== sceneParent) sceneParent.append(stage);
+    root.classList.toggle('is-vision-ready', visionEnabled);
     root.classList.toggle('is-vision-entered', reduced.matches || (sceneSettled && !mediaReady));
     root.classList.toggle('is-vision-launcher-ready', reduced.matches || (sceneSettled && !mediaReady));
     root.style.setProperty('--feature-intro-opacity', reduced.matches || !mediaReady ? '1' : '0');
@@ -388,6 +395,7 @@
     root.style.removeProperty('--feature-intro-opacity');
     featuresEnabled = false;
     clearFeatures();
+    if (stage.parentElement !== entry) entry.append(stage);
     stage.removeAttribute('style');
     environment?.style.removeProperty('opacity');
     entry.style.removeProperty('height');
