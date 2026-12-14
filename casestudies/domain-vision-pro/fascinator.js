@@ -101,8 +101,9 @@
       const copyHeight = Math.max(...features.map(index => articles[index].querySelector('.feature-copy').offsetHeight));
       const toolbarClearance = element.contains(searchToolbar) ? searchToolbar.offsetHeight + 8 : 0;
       const paired = features.includes(1) || features.includes(2);
-      // Tall paired windows tilt further upward than the wide screenshots.
-      const top = copyHeight + (paired ? 64 : 44) + toolbarClearance;
+      // The taller evidence tilts further towards the copy controls.
+      const copyClearance = paired ? 54 : element.dataset.asset === 'feature4' ? 44 : 38;
+      const top = copyHeight + copyClearance + toolbarClearance;
       const bottom = featureStory.clientHeight - 44;
       const stagger = paired ? Math.min(44, Math.max(20, (bottom - top) * .12)) : 0;
       const offset = element.dataset.asset === 'feature2b' ? stagger / 2 : -stagger / 2;
@@ -118,10 +119,9 @@
       const copy = article.querySelector('.feature-copy');
       const assets = mediaWindows.filter(element => element.dataset.features.split(' ').map(Number).includes(index));
       if (phone) return assets.every(element =>
-        // The toolbar is part of Search's available evidence envelope.
-        parseFloat(element.style.getPropertyValue('--media-height-limit')) +
-          (element.contains(searchToolbar) ? searchToolbar.offsetHeight + 8 : 0) >= 140 &&
-        copy.offsetHeight + element.offsetHeight + 80 <= featureStory.clientHeight + 1);
+        // The size cap already reserves space for the copy, toolbar and handles.
+        parseFloat(element.style.getPropertyValue('--media-height-limit')) >=
+          (element.dataset.asset === 'feature1' ? 84 : 104));
       return Math.max(copy.offsetHeight, ...assets.map(element => element.offsetHeight + 44)) + 24 <= featureStory.clientHeight + 1;
     });
   };
@@ -222,9 +222,10 @@
       let progress = raw;
       let launcherProgress = raw >= 1 ? 1 : 0;
       sceneWindows = raw >= 1 ? 1 : 0;
-      // Leaving above the entry always rearms it, even during a timed reverse.
-      // Otherwise a quick return can inherit an unfinished reverse handoff.
-      if (offset <= 0) automatic = null;
+      // Scrolling is quantized to CSS pixels while the entry can start at a
+      // fractional pixel. Treat the boundary within one pixel as re-entry,
+      // so a fast return cannot inherit an unfinished reverse handoff.
+      if (offset <= 1) automatic = null;
       if (!automatic && raw >= timing.commitAt) {
         automatic = { from: Math.min(raw, .99), started: timestamp,
           anchor: raw >= 1 ? geometry.distance * timing.commitAt : offset,
@@ -272,7 +273,8 @@
           if (!automatic.done) schedule();
         }
       }
-      const pinned = offset >= 0 && featureTrack.getBoundingClientRect().bottom >= window.innerHeight - 1;
+      const viewportBottom = featuresEnabled ? geometry.navHeight + featureStage.offsetHeight : window.innerHeight;
+      const pinned = offset >= 0 && featureTrack.getBoundingClientRect().bottom >= viewportBottom - 1;
       root.classList.toggle('is-scene-pinned', pinned);
       root.style.setProperty('--feature-scroll-step', `${featureStep()}px`);
       root.style.setProperty('--feature-intro-opacity', sceneWindows.toFixed(4));
@@ -312,6 +314,7 @@
     if (root.style.getPropertyValue('--vision-nav-height') !== navHeightValue) {
       root.style.setProperty('--vision-nav-height', navHeightValue);
     }
+    if (featuresEnabled) sizeFeatureMedia();
     const height = stage.getBoundingClientRect().height;
     const distance = Math.max(1, entry.offsetHeight - height);
     if (automatic) automatic.anchor *= distance / geometry.distance;
@@ -401,6 +404,7 @@
       });
     });
     resize.observe(document.body);
+    resize.observe(featureStage);
     if (searchToolbar) resize.observe(searchToolbar.parentElement);
   }
   const cancelTabTransition = () => { if (tabTransition) { tabTransition = null; schedule(); } };
@@ -413,7 +417,16 @@
   listen(window, 'keydown', event => {
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancelTabTransition();
   });
-  listen(window, 'resize', configure, { passive: true });
+  let layoutWidth = document.documentElement.clientWidth;
+  listen(window, 'resize', () => {
+    const width = document.documentElement.clientWidth;
+    // Safari can resize the visible area as its toolbars move. Refit the
+    // pinned scene without clearing the entrance or active feature.
+    if (featuresEnabled && width === layoutWidth &&
+        matchMedia('(max-width: 47.99rem) and (orientation: portrait)').matches && featuresFit()) measure();
+    else configure();
+    layoutWidth = width;
+  }, { passive: true });
   listen(window, 'load', measure, { once: true });
   listen(window, 'hashchange', () => { inRange = true; restoreFeatureHash(); schedule(); });
   listen(reduced, 'change', configure);

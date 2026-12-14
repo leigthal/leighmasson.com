@@ -2,6 +2,7 @@
 .cs-layout .vision-showcase {
   --vision-nav-height: 4.5rem;
   --vision-height: calc(100svh - var(--vision-nav-height));
+  --vision-feature-height: var(--vision-height);
   --vision-dock-gap: 32px;
   position: relative;
   isolation: isolate;
@@ -213,7 +214,7 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  height: var(--vision-height);
+  height: var(--vision-feature-height);
   padding-block: 1rem max(var(--vision-dock-gap), env(safe-area-inset-bottom));
 }
 .cs-layout .vision-showcase.is-features-ready .vision-feature-nav { position: relative; top: auto; bottom: auto; flex: 0 0 auto; }
@@ -360,7 +361,7 @@
 .cs-layout .search-toolbar .toolbar-sidebar { background: linear-gradient(180deg, rgb(255 255 255 / 18%), rgb(255 255 255 / 9%)); }
 .cs-layout .search-toolbar .toolbar-sidebar svg { width: 20px; height: 20px; stroke-width: 1.65; }
 .cs-layout .search-toolbar .toolbar-drawn {
-  padding-left: 32px; padding-right: 80px;
+  padding-left: 16px; padding-right: 64px;
   border-radius: 9px; background: linear-gradient(180deg, rgb(255 255 255 / 15%), rgb(255 255 255 / 8%));
 }
 .cs-layout .search-toolbar .toolbar-buy { background: linear-gradient(180deg, rgb(255 255 255 / 18%), rgb(255 255 255 / 9%)); }
@@ -433,12 +434,66 @@
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] { right: 9%; }
 }
 
+/* Wide mouse-driven screens have room to spread out; tablets retain their
+   taller overlapping composition. Keep the text in the foreground. */
+@media (min-width: 80rem) and (min-aspect-ratio: 4/3) and (hover: hover) and (pointer: fine) {
+  .cs-layout .vision-showcase.is-features-ready .vision-features {
+    width: 92%; max-width: 96rem;
+  }
+  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
+    left: 4%; right: 4%; width: 92%; max-width: 96rem;
+  }
+  .cs-layout .vision-showcase.is-features-ready :is(#property-comparison, #floor-plans) > .feature-copy {
+    flex-basis: clamp(22rem, 28%, 27.5rem);
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] {
+    left: 34%; width: min(34%, calc(var(--feature-space-height, 40rem) * .63687));
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2a"] {
+    right: 0; width: min(34%, calc(var(--feature-space-height, 40rem) * .58788));
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
+    right: 0; width: min(28%, calc(var(--feature-space-height, 40rem) * .450144));
+  }
+}
+
 /* Phone evidence is sized from the measured space below its text, with
    separate allowance for tilt, both control sets and the bottom dock. */
 @media (max-width: 47.99rem) {
+  @supports (height: 100dvh) {
+    .cs-layout .vision-showcase {
+      --vision-feature-height: calc(100dvh - var(--vision-nav-height));
+    }
+  }
+  .cs-layout .vision-showcase.is-features-ready .vision-feature-stage {
+    gap: 8px;
+    padding-block: 8px max(24px, env(safe-area-inset-bottom));
+  }
+  /* Extend the beach to the dock as browser chrome retracts. Keep the
+     backdrop's layout height stable so the entrance keeps its runway. */
+  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-backdrop > picture,
+  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-backdrop::after {
+    bottom: auto;
+    height: var(--vision-feature-height);
+  }
+  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-credit {
+    bottom: calc(var(--vision-height) - var(--vision-feature-height));
+    padding-bottom: 4px;
+  }
   .cs-layout .vision-showcase.is-features-ready .feature-article,
   .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) { justify-content: flex-start; }
-  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 auto; width: 100%; }
+  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy {
+    flex: 0 0 auto; width: 100%;
+    padding: clamp(.75rem, calc(6svh - 1.6875rem), 1.25rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy h3 {
+    font-size: clamp(1.4375rem, calc(3svh + .25rem), 1.75rem);
+  }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy p {
+    line-height: clamp(1.225rem, 3svh, 1.3125rem);
+  }
   .cs-layout .vision-showcase.is-features-ready .feature-media { inset: 0 calc(-6% / .88); width: auto; height: 100%; }
   .cs-layout .vision-showcase.is-features-ready .vp-window {
     top: var(--media-center, 65%); left: 0;
@@ -459,7 +514,9 @@
     left: 50%; width: calc(100% - 2rem);
     translate: calc(-50% + var(--window-x, 0px)) calc(-50% + var(--window-y, 0px));
   }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { max-width: calc(var(--media-height-limit, 20rem) * 2.1436); }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] {
+    max-width: calc(var(--media-height-limit, 20rem) * 2791 / 1158);
+  }
   .cs-layout .vision-showcase.is-features-ready .search-toolbar { gap: 3px; }
   .cs-layout .vision-showcase.is-features-ready .search-toolbar button { gap: .25em; font-size: clamp(9px, 2.5vw, 12px); }
   .cs-layout .vision-showcase.is-features-ready .search-toolbar .toolbar-sidebar svg { width: 18px; height: 18px; }
@@ -503,6 +560,9 @@
 }
 
 /* Follow the closed window vertically while staying centered behind the story. */
+.cs-layout .vision-showcase .window-launcher {
+  top: calc(var(--vision-nav-height) + var(--vision-feature-height) / 2);
+}
 .cs-layout .vision-showcase .window-launcher.is-restore-needed {
   top: var(--restore-top);
 }
@@ -511,6 +571,3 @@
 /* The new toolbar belongs to the map's visual envelope. Reserve room for it
    in the normal-flow fallback and below the copy controls on short phones. */
 .cs-layout .vision-showcase:not(.is-features-ready) #property-search .feature-static-media { padding-top: 2.5rem; }
-@media (max-width: 47.99rem) and (max-height: 50rem) {
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { bottom: 2rem; }
-}

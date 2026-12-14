@@ -160,12 +160,11 @@
   };
   const updateContext = () => {
     const navHeight = document.querySelector('.portfolio-nav')?.getBoundingClientRect().height || 0;
-    launcher.style.setProperty('--launcher-nav-height', `${navHeight}px`);
     const trackBox = featureTrack.getBoundingClientRect();
     const pinned = root.classList.contains('is-features-ready');
     const step = parseFloat(getComputedStyle(root).getPropertyValue('--feature-scroll-step')) || Math.max(1, (featureTrack.offsetHeight - featureStage.offsetHeight) / root.querySelectorAll('.feature-article').length);
     const fadeDistance = pinned ? step * .22 : 120;
-    const fadeEnd = pinned ? window.innerHeight : navHeight + 80;
+    const fadeEnd = pinned ? navHeight + featureStage.offsetHeight : navHeight + 80;
     icon.uiOpacity = smooth((trackBox.bottom - fadeEnd) / fadeDistance);
     if (reduced.matches) icon.uiOpacity = trackBox.bottom > fadeEnd ? 1 : 0;
     if (featureNav && !pinned) {
@@ -179,7 +178,6 @@
       if (featureNav.inert !== navHidden) featureNav.inert = navHidden;
     }
     // Keep the fixed icon inside the feature scene, including its exit boundary.
-    const centreY = (window.innerHeight + navHeight) / 2;
     icon.featureVisible = pinned && root.classList.contains('is-scene-pinned');
     icon.introComplete = root.classList.contains('is-vision-launcher-ready');
     syncLauncher();
