@@ -9,12 +9,14 @@
   const featureTrack = root?.querySelector('.vision-feature-track');
   const featureNav = root?.querySelector('.vision-feature-nav');
   if (!featureStage || !featureTrack) return;
-  const targets = [...document.querySelectorAll('.goal-window, .vision-showcase .feature-copy, .vision-showcase .feature-figure')];
+  const targets = [...document.querySelectorAll('.goal-window, .vision-showcase .feature-copy, .vision-showcase .vp-window')];
   const events = new AbortController();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const spatialPointer = window.matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
+  const compactViewport = window.matchMedia('(max-width: 47.99rem)');
   const spatial = { depth: 1400, pitch: 6, yaw: 8, roll: 1.5 };
+  const mobileSpatial = { depth: 650, pitch: 16, yaw: 20, roll: 2.5 };
   const states = [];
   const launcher = document.createElement('button');
   launcher.type = 'button';
@@ -43,15 +45,27 @@
   const listen = (target, name, handler, options = {}) => target.addEventListener(name, handler, { ...options, signal: events.signal });
   const limit = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
-  const enabled = state => !state.article?.inert;
+  const enabled = state => state.media ? !root.classList.contains('is-features-ready') || state.target.classList.contains('is-media-present') : !state.article?.inert;
   const orient = state => {
-    const spatialEnabled = spatialPointer.matches && !reduced.matches;
+    const mobileAsset = compactViewport.matches && state.media;
+    const spatialEnabled = (spatialPointer.matches || mobileAsset) && !reduced.matches;
+    const perspective = mobileAsset ? mobileSpatial : spatial;
     const degrees = 180 / Math.PI;
-    // A shallow viewing arc: an offset window turns back toward its resting position.
-    const rx = spatialEnabled ? limit(Math.atan2(state.y, spatial.depth) * degrees, -spatial.pitch, spatial.pitch) : 0;
-    const ry = spatialEnabled ? limit(Math.atan2(-state.x, spatial.depth) * degrees, -spatial.yaw, spatial.yaw) : 0;
-    const rz = spatialEnabled ? limit(-state.x / 300, -spatial.roll, spatial.roll) : 0;
-    state.target.style.setProperty('--window-depth', `${spatial.depth}px`);
+    let dx = state.x;
+    let dy = state.y;
+    if (state.article || state.media) {
+      const scene = featureStage.getBoundingClientRect();
+      const article = (state.article || state.target.parentElement).getBoundingClientRect();
+      // Layout offsets exclude the window's animated scale and rotation.
+      // Every feature window faces the same viewer at the scene's centre.
+      dx += article.left + state.target.offsetLeft + state.target.offsetWidth / 2 - (scene.left + scene.width / 2);
+      const centredAsset = state.media && !compactViewport.matches && root.classList.contains('is-features-ready');
+      dy += article.top + state.target.offsetTop + (centredAsset ? 0 : state.target.offsetHeight / 2) - (scene.top + scene.height / 2);
+    }
+    const rx = spatialEnabled ? limit(Math.atan2(dy, perspective.depth) * degrees, -perspective.pitch, perspective.pitch) : 0;
+    const ry = spatialEnabled ? limit(Math.atan2(-dx, perspective.depth) * degrees, -perspective.yaw, perspective.yaw) : 0;
+    const rz = spatialEnabled ? limit(-dx / (mobileAsset ? 180 : 300), -perspective.roll, perspective.roll) : 0;
+    state.target.style.setProperty('--window-depth', `${perspective.depth}px`);
     state.target.style.setProperty('--window-rx', `${rx.toFixed(3)}deg`);
     state.target.style.setProperty('--window-ry', `${ry.toFixed(3)}deg`);
     state.target.style.setProperty('--window-rz', `${rz.toFixed(3)}deg`);
@@ -67,8 +81,8 @@
     orient(state);
   };
   const limits = state => {
-    const frame = state.article ? root.getBoundingClientRect() : state.target.closest('.opening-scene').getBoundingClientRect();
-    const area = state.article ? story.getBoundingClientRect() : frame;
+    const frame = (state.article || state.media) ? root.getBoundingClientRect() : state.target.closest('.opening-scene').getBoundingClientRect();
+    const area = (state.article || state.media) ? story.getBoundingClientRect() : frame;
     const navHeight = document.querySelector('.portfolio-nav')?.getBoundingClientRect().height || 0;
     const bounds = {
       left: Math.max(12, frame.left + 12), right: Math.min(window.innerWidth - 12, frame.right - 12),
@@ -110,6 +124,7 @@
       const active = enabled(state);
       state.handle.disabled = !active || state.closed;
       state.closeButton.disabled = !active || state.closed;
+      orient(state);
     });
     if (dragging && (!enabled(dragging.state) || dragging.state.closed)) stop();
     updateContext();
@@ -118,7 +133,8 @@
   const smooth = value => { const t = limit(value, 0, 1); return t * t * (3 - 2 * t); };
   const currentWindows = () => {
     const link = root.querySelector('.feature-nav [aria-current="true"]') || root.querySelector('.feature-nav a');
-    return states.filter(state => state.article && `#${state.article.id}` === link?.hash);
+    const index = [...root.querySelectorAll('.feature-nav a')].indexOf(link);
+    return states.filter(state => state.article ? `#${state.article.id}` === link?.hash : state.media && state.target.dataset.features.split(' ').map(Number).includes(index));
   };
   const syncLauncher = () => {
     const host = featureStage;
@@ -126,7 +142,7 @@
     launcher.hidden = !icon.featureVisible || !icon.introComplete || icon.uiOpacity <= .001;
     launcher.style.opacity = `calc(${icon.uiOpacity.toFixed(4)} * var(--launcher-intro-opacity, 1))`;
     launcher.style.transform = 'scale(var(--launcher-intro-scale, 1))';
-    const label = 'Open both Domain feature windows';
+    const label = 'Open current Domain feature windows';
     launcher.setAttribute('aria-label', label);
     launcher.title = label;
     if (launcher.hidden) resetTilt();
@@ -156,6 +172,7 @@
   const paintClosure = state => {
     const progress = state.progress;
     state.target.style.setProperty('--window-open', (1 - progress).toFixed(4));
+    state.target.style.setProperty('--window-closed-opacity', (.08 * progress).toFixed(4));
     state.target.style.setProperty('--window-scale', (1 - .08 * progress).toFixed(4));
     state.target.classList.toggle('is-window-closed', state.closed && progress === 1);
   };
@@ -206,8 +223,8 @@
       if (state.originalAriaHidden === null) state.target.removeAttribute('aria-hidden');
       else state.target.setAttribute('aria-hidden', state.originalAriaHidden);
     };
-    const setClosed = (state, closed, focus = true) => {
-      if (!enabled(state)) return;
+    const setClosed = (state, closed, focus = true, force = false) => {
+      if (!force && !enabled(state)) return;
       stop(); bringForward(state);
       state.closed = closed;
       if (state.reopen) state.reopen.hidden = !closed;
@@ -231,7 +248,8 @@
     targets.forEach(target => {
       const article = target.closest('.feature-article');
       const feature = article?.querySelector('.eyebrow')?.textContent.replace(/^\d+\s*\/\s*/, '').trim();
-      const label = article ? `${feature} ${target.matches('.feature-figure') ? 'image' : 'window'}` : 'goal window';
+      const media = target.matches('.vp-window');
+    const label = media ? target.querySelector('img').alt : article ? `${feature} ${target.matches('.feature-figure') ? 'image' : 'window'}` : 'goal window';
       const handle = document.createElement('button');
       handle.type = 'button';
       handle.className = 'window-handle';
@@ -257,10 +275,10 @@
       closeButton.append(closeCircle);
       controls.append(closeButton, handle);
 
-      const state = { target, article, handle, controls, closeButton, x: 0, y: 0,
+      const state = { target, article, media, handle, controls, closeButton, x: 0, y: 0,
         closed: false, progress: 0, animation: null,
         originalInert: target.inert, originalAriaHidden: target.getAttribute('aria-hidden') };
-      if (!article) {
+      if (!article && !media) {
         const reopen = document.createElement('button');
         reopen.type = 'button';
         reopen.className = 'window-launcher goal-launcher';
@@ -293,7 +311,19 @@
       target.append(controls);
       target.classList.add('has-window-handle');
 
-      listen(closeButton, 'click', () => setClosed(state, true));
+      listen(closeButton, 'click', () => {
+        const links = [...root.querySelectorAll('.feature-nav a')];
+        const current = links.findIndex(link => link.getAttribute('aria-current') === 'true');
+        const foreground = state.article ? !state.article.inert : state.media && target.classList.contains('is-media-active');
+        if (!foreground || current <= 0) { setClosed(state, true); return; }
+        setClosed(state, true, false);
+        const previous = current - 1;
+        states.filter(item => item.article ? `#${item.article.id}` === links[previous].hash
+          : item.media && item.target.dataset.features.split(' ').map(Number).includes(previous))
+          .filter(item => item.closed).forEach(item => setClosed(item, false, false, true));
+        root.dispatchEvent(new CustomEvent('vision-feature-back', { detail: { index: previous } }));
+        links[previous].focus({ preventScroll: true });
+      });
 
       listen(handle, 'pointerdown', event => {
         if (event.button !== 0 || !event.isPrimary || !enabled(state) || state.closed) return;
@@ -376,6 +406,7 @@
   }));
   listen(finePointer, 'change', resetTilt);
   listen(spatialPointer, 'change', () => states.forEach(orient));
+  listen(compactViewport, 'change', () => states.forEach(orient));
   listen(reduced, 'change', () => states.forEach(orient));
   listen(document, 'visibilitychange', () => {
     if (!document.hidden) return;
@@ -391,7 +422,7 @@
       state.reopen?.remove();
       state.controls.remove(); restoreAccessibility(state);
       state.target.classList.remove('has-window-handle', 'window-front', 'is-window-closed');
-      ['--window-x', '--window-y', '--window-open', '--window-scale', '--window-depth', '--window-rx', '--window-ry', '--window-rz'].forEach(name => state.target.style.removeProperty(name));
+      ['--window-x', '--window-y', '--window-open', '--window-closed-opacity', '--window-scale', '--window-depth', '--window-rx', '--window-ry', '--window-rz'].forEach(name => state.target.style.removeProperty(name));
     });
     if (featureNav) { featureNav.style.removeProperty('opacity'); featureNav.style.removeProperty('visibility'); featureNav.inert = false; }
     delete document.body.windowControlsCleanup;

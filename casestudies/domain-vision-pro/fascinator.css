@@ -309,3 +309,95 @@
   max-width: var(--max-width);
   margin-inline: auto;
 }
+
+/* Independent persistent product windows; previous assets recede behind active ones. */
+.cs-layout .feature-media { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; }
+.cs-layout .vp-window { position: relative; width: 46%; margin: 0; }
+.cs-layout .vp-window img { display: block; width: 100%; height: auto; }
+.cs-layout .vp-window.glass-window > img { border-radius: inherit; }
+.cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 38%; }
+.cs-layout .vision-showcase.is-features-ready .feature-media {
+  position: absolute; inset: 0 0 0 44%; width: 56%; height: 100%; display: block; pointer-events: none;
+}
+.cs-layout .vision-showcase.is-features-ready .vp-window {
+  position: absolute; top: 50%; left: 0; width: 46%;
+  translate: var(--window-x, 0px) calc(-50% + var(--window-y, 0px));
+  scale: var(--window-scale, 1);
+  opacity: calc(var(--media-opacity, 0) * var(--window-open, 1) + var(--media-presence, 0) * var(--window-closed-opacity, 0));
+  visibility: var(--media-visibility, hidden);
+  transform: perspective(var(--window-depth, 1400px)) rotateX(var(--window-rx, 0deg)) rotateY(var(--window-ry, 0deg)) rotateZ(var(--window-rz, 0deg)) scale(var(--media-scale, .78));
+  transform-origin: center; z-index: 0; pointer-events: auto;
+}
+.cs-layout .vision-showcase.is-features-ready .vp-window.is-media-active { z-index: 2; }
+.cs-layout .vision-showcase.is-features-ready .vp-window:not(.is-media-active) { pointer-events: none; }
+.cs-layout .vision-showcase.is-features-ready .vp-window.window-front.is-media-active { z-index: 3; }
+.cs-layout .vision-showcase.is-features-ready .vp-window.is-window-closed,
+.cs-layout .vision-showcase.is-features-ready .vp-window.is-window-closed.window-front {
+  visibility: var(--media-visibility, hidden); z-index: 0; pointer-events: none;
+}
+.cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { width: 100%; }
+.cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: 54%; }
+.cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] { width: 38%; left: 4%; }
+.cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { width: 100%; }
+@media (max-width: 47.99rem) {
+  .cs-layout .vision-showcase.is-features-ready .feature-article,
+  .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) { justify-content: flex-start; }
+  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 auto; width: 100%; }
+  .cs-layout .vision-showcase.is-features-ready .feature-media { inset: auto 0 2rem; width: 100%; height: 200px; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { width: 100%; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window { max-width: 140px; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"],
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { max-width: none; }
+}
+
+/* Larger desktop app windows retain their aspect ratio and accessible controls.
+   As in a spatial workspace, enlarged windows may overlap the text pane. */
+@media (min-width: 48rem) {
+  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { z-index: 4; }
+  .cs-layout .vision-showcase.is-features-ready .feature-media {
+    --vp-listing-width: min(66%, calc((var(--vision-height) - 13rem) * .732));
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window {
+    width: var(--vp-listing-width); left: auto;
+    right: calc(var(--vp-listing-width) + 16px); max-width: none;
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: auto; right: 0; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
+    width: 54.5%; left: auto; max-width: calc((var(--vision-height) - 13rem) * .5605);
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] {
+    width: 160%; left: auto; right: 0; max-width: min(calc(100vw - 2rem), calc((var(--vision-height) - 13rem) * 2.1436));
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] {
+    width: 160%; left: auto; right: 0; max-width: min(calc(100vw - 2rem), calc((var(--vision-height) - 13rem) * 1.6395));
+  }
+}
+
+/* Phone pairs fill the scene width and stagger vertically; the left window
+   sits higher while the right window uses the space immediately above the dock. */
+@media (max-width: 47.99rem) {
+  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { z-index: 4; }
+  .cs-layout .vision-showcase.is-features-ready .feature-media {
+    inset: 0 calc(-6% / .88);
+    width: auto;
+    height: 100%;
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window {
+    top: auto; bottom: 3.25rem; left: 0;
+    width: min(64%, calc(100% - 16px));
+    max-width: calc((var(--vision-height) - 22rem) * .8165);
+    translate: var(--window-x, 0px) var(--window-y, 0px);
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2a"],
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
+    left: 8px;
+    bottom: calc(2rem + clamp(16px, 4svh, 48px));
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: auto; right: 8px; width: min(64%, calc(100% - 16px)); bottom: 2rem; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
+    width: min(49%, calc(100% - 16px)); left: 8px;
+    max-width: calc((var(--vision-height) - 22rem) * .6252);
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"],
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { left: 0; width: 100%; max-width: none; }
+}

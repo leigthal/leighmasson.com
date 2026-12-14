@@ -14,6 +14,7 @@
   const room = root.querySelector('.vision-backdrop img');
   const environment = root.querySelector('.vision-environment');
   const articles = [...root.querySelectorAll('.feature-article')];
+  const mediaWindows = [...root.querySelectorAll('.vp-window')];
   const links = [...root.querySelectorAll('.feature-nav a')];
   const navigation = document.querySelector('.portfolio-nav');
   if (!entry || !backdrop || !stage || !headset || !room || !featureTrack || !featureStage || !featureStory || !articles.length) return;
@@ -76,25 +77,55 @@
       article.inert = false;
       article.removeAttribute('aria-hidden');
     });
+    mediaWindows.forEach(window => {
+      ['--media-opacity', '--media-presence', '--media-scale', '--media-visibility'].forEach(name => window.style.removeProperty(name));
+      window.classList.remove('is-media-present', 'is-media-active');
+    });
     activeFeature = -1;
   };
 
-  const featuresFit = () => articles.every(article => {
+  const featuresFit = () => articles.every((article, index) => {
     const copy = article.querySelector('.feature-copy');
-    const figure = article.querySelector('.feature-figure');
+    const figure = root.querySelector('.feature-media');
     if (!copy || !figure) return false;
     const style = getComputedStyle(article);
-    const contentHeight = style.flexDirection.startsWith('column')
-      ? copy.offsetHeight + figure.offsetHeight + (parseFloat(style.rowGap) || 0)
-      : Math.max(copy.offsetHeight, figure.offsetHeight);
+    const assetHeight = Math.max(...mediaWindows.filter(window => window.dataset.features.split(' ').map(Number).includes(index)).map(window => window.offsetHeight + 44));
+    const stacked = style.flexDirection.startsWith('column');
+    // Mobile assets bottom-align independently; their control clearance already
+    // accounts for the article's bottom padding, so don't count it twice.
+    const contentHeight = stacked
+      ? copy.offsetHeight + assetHeight + 8
+      : Math.max(copy.offsetHeight, ...mediaWindows.map(window => window.offsetHeight + 44));
     const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
-    return contentHeight + padding <= featureStory.clientHeight + 1;
+    return contentHeight + (stacked ? 0 : padding) <= featureStory.clientHeight + 1;
   });
 
   const paintFeature = (article, opacity, scale) => {
     article.style.setProperty('--feature-opacity', opacity.toFixed(4));
     article.style.setProperty('--feature-scale', scale.toFixed(4));
     article.style.setProperty('--feature-visibility', opacity > .001 ? 'visible' : 'hidden');
+  };
+
+  const renderMedia = () => {
+    const weights = articles.map(article => parseFloat(article.style.getPropertyValue('--feature-opacity')) || 0);
+    const scenePresence = clamp(weights.reduce((sum, weight) => sum + weight, 0));
+    mediaWindows.forEach(window => {
+      const features = window.dataset.features.split(' ').map(Number);
+      const seen = clamp(weights.slice(features[0]).reduce((sum, weight) => sum + weight, 0));
+      const active = clamp(features.reduce((sum, index) => sum + weights[index], 0));
+      const opacity = .08 * seen + .92 * active;
+      const closed = window.getAttribute('aria-hidden') === 'true';
+      // A closed window stays faintly in the workspace after returning to the
+      // previous feature, but still leaves with the complete feature scene.
+      const presence = closed ? scenePresence : seen;
+      const visible = opacity > .001 || (closed && presence > .001);
+      window.style.setProperty('--media-opacity', opacity.toFixed(4));
+      window.style.setProperty('--media-presence', presence.toFixed(4));
+      window.style.setProperty('--media-scale', (.78 + .12 * seen + .1 * active).toFixed(4));
+      window.style.setProperty('--media-visibility', visible ? 'visible' : 'hidden');
+      window.classList.toggle('is-media-present', visible);
+      window.classList.toggle('is-media-active', active > .5);
+    });
   };
 
   const featureStart = () => automatic ? geometry.top + automatic.anchor : geometry.featureTop;
@@ -230,6 +261,7 @@
     else if (featuresEnabled && tabTransition) renderTabTransition(timestamp);
     else if (featuresEnabled) renderFeatures();
     else markFeatureByPosition();
+    if (featuresEnabled) renderMedia();
   };
   const schedule = () => { if (!frame && inRange) frame = requestAnimationFrame(render); };
   const measure = () => {
@@ -338,6 +370,12 @@
   listen(window, 'load', measure, { once: true });
   listen(window, 'hashchange', () => { inRange = true; restoreFeatureHash(); schedule(); });
   listen(reduced, 'change', configure);
+  listen(root, 'vision-feature-back', event => {
+    const index = event.detail?.index;
+    if (!Number.isInteger(index) || index < 0 || index >= articles.length) return;
+    if (featuresEnabled) jumpToFeature(index, true, true);
+    else articles[index].scrollIntoView({ block: 'center', behavior: 'auto' });
+  });
   links.forEach((link, index) => listen(link, 'click', event => {
     if (!featuresEnabled || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -355,7 +393,7 @@
     listen(image, 'load', loaded, { once: true });
     listen(image, 'error', reject, { once: true });
   });
-  const featureImages = articles.map(article => article.querySelector('.feature-figure img'));
+  const featureImages = mediaWindows.map(window => window.querySelector('img'));
   const images = [headset, room, ...featureImages, environment];
   images.forEach(image => { if (image) { image.fetchPriority = 'low'; image.loading = 'eager'; } });
   Promise.allSettled(images.map(image => image ? imageReady(image) : Promise.reject(new Error('Image unavailable')))).then(results => {
