@@ -45,10 +45,10 @@
   const listen = (target, name, handler, options = {}) => target.addEventListener(name, handler, { ...options, signal: events.signal });
   const limit = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
-  const enabled = state => state.media ? !root.classList.contains('is-features-ready') || state.target.classList.contains('is-media-present') : !state.article?.inert;
+  const enabled = state => (state.article || state.media) && !root.classList.contains('is-features-ready') ? false : state.media ? state.target.classList.contains('is-media-present') : !state.article?.inert;
   const orient = state => {
     const mobileAsset = compactViewport.matches && state.media;
-    const spatialEnabled = (spatialPointer.matches || mobileAsset) && !reduced.matches;
+    const spatialEnabled = (spatialPointer.matches || mobileAsset) && !reduced.matches && (!(state.article || state.media) || root.classList.contains('is-features-ready'));
     const perspective = mobileAsset ? mobileSpatial : spatial;
     const degrees = 180 / Math.PI;
     let dx = state.x;
@@ -59,6 +59,9 @@
       // Layout offsets exclude the window's animated scale and rotation.
       // Every feature window faces the same viewer at the scene's centre.
       dx += article.left + state.target.offsetLeft + state.target.offsetWidth / 2 - (scene.left + scene.width / 2);
+      // Wide phone assets use an independent -50% translate to centre them.
+      // Exclude that layout translation from the viewing-angle calculation.
+      if (mobileAsset && ['feature1', 'feature4'].includes(state.target.dataset.asset)) dx -= state.target.offsetWidth / 2;
       const centredAsset = state.media && !compactViewport.matches && root.classList.contains('is-features-ready');
       dy += article.top + state.target.offsetTop + (centredAsset ? 0 : state.target.offsetHeight / 2) - (scene.top + scene.height / 2);
     }
@@ -131,18 +134,25 @@
   };
 
   const smooth = value => { const t = limit(value, 0, 1); return t * t * (3 - 2 * t); };
-  const currentWindows = () => {
-    const link = root.querySelector('.feature-nav [aria-current="true"]') || root.querySelector('.feature-nav a');
-    const index = [...root.querySelectorAll('.feature-nav a')].indexOf(link);
-    return states.filter(state => state.article ? `#${state.article.id}` === link?.hash : state.media && state.target.dataset.features.split(' ').map(Number).includes(index));
-  };
+  const featureLinks = [...root.querySelectorAll('.feature-nav a')];
+  const currentFeatureIndex = () => featureLinks.findIndex(link => link.getAttribute('aria-current') === 'true');
+  const featureWindows = index => states.filter(state => state.article
+    ? `#${state.article.id}` === featureLinks[index]?.hash
+    : state.media && state.target.dataset.features.split(' ').map(Number).includes(index));
+  const currentWindows = () => featureWindows(Math.max(0, currentFeatureIndex()));
   const syncLauncher = () => {
     const host = featureStage;
     if (launcher.parentElement !== host) host.prepend(launcher);
+    const closed = currentWindows().find(state => state.closed);
+    launcher.classList.toggle('is-restore-needed', Boolean(closed));
+    if (closed) {
+      const bounds = closed.target.getBoundingClientRect();
+      launcher.style.setProperty('--restore-top', `${bounds.top + bounds.height / 2}px`);
+    }
     launcher.hidden = !icon.featureVisible || !icon.introComplete || icon.uiOpacity <= .001;
     launcher.style.opacity = `calc(${icon.uiOpacity.toFixed(4)} * var(--launcher-intro-opacity, 1))`;
     launcher.style.transform = 'scale(var(--launcher-intro-scale, 1))';
-    const label = 'Open current Domain feature windows';
+    const label = 'Reset current Domain feature windows';
     launcher.setAttribute('aria-label', label);
     launcher.title = label;
     if (launcher.hidden) resetTilt();
@@ -157,7 +167,11 @@
     const fadeEnd = pinned ? window.innerHeight : navHeight + 80;
     icon.uiOpacity = smooth((trackBox.bottom - fadeEnd) / fadeDistance);
     if (reduced.matches) icon.uiOpacity = trackBox.bottom > fadeEnd ? 1 : 0;
-    if (featureNav) {
+    if (featureNav && !pinned) {
+      featureNav.style.removeProperty('opacity');
+      featureNav.style.removeProperty('visibility');
+      featureNav.inert = false;
+    } else if (featureNav) {
       featureNav.style.opacity = `calc(${icon.uiOpacity.toFixed(4)} * var(--feature-intro-opacity, 1))`;
       featureNav.style.visibility = icon.uiOpacity <= .001 ? 'hidden' : '';
       const navHidden = icon.uiOpacity <= .001 || root.classList.contains('is-feature-intro-pending');
@@ -165,7 +179,7 @@
     }
     // Keep the fixed icon inside the feature scene, including its exit boundary.
     const centreY = (window.innerHeight + navHeight) / 2;
-    icon.featureVisible = pinned ? root.classList.contains('is-scene-pinned') : trackBox.top <= centreY - 80 && trackBox.bottom >= centreY + 80;
+    icon.featureVisible = pinned && root.classList.contains('is-scene-pinned');
     icon.introComplete = root.classList.contains('is-vision-launcher-ready');
     syncLauncher();
   };
@@ -223,9 +237,10 @@
       if (state.originalAriaHidden === null) state.target.removeAttribute('aria-hidden');
       else state.target.setAttribute('aria-hidden', state.originalAriaHidden);
     };
-    const setClosed = (state, closed, focus = true, force = false) => {
+    const setClosed = (state, closed, { focus = true, force = false, raise = true } = {}) => {
       if (!force && !enabled(state)) return;
-      stop(); bringForward(state);
+      stop();
+      if (raise) bringForward(state);
       state.closed = closed;
       if (state.reopen) state.reopen.hidden = !closed;
       if (closed) {
@@ -246,7 +261,7 @@
     };
 
     targets.forEach(target => {
-      const article = target.closest('.feature-article');
+      const article = target.matches('.vp-window') ? null : target.closest('.feature-article');
       const feature = article?.querySelector('.eyebrow')?.textContent.replace(/^\d+\s*\/\s*/, '').trim();
       const media = target.matches('.vp-window');
     const label = media ? target.querySelector('img').alt : article ? `${feature} ${target.matches('.feature-figure') ? 'image' : 'window'}` : 'goal window';
@@ -312,17 +327,15 @@
       target.classList.add('has-window-handle');
 
       listen(closeButton, 'click', () => {
-        const links = [...root.querySelectorAll('.feature-nav a')];
-        const current = links.findIndex(link => link.getAttribute('aria-current') === 'true');
+        const current = currentFeatureIndex();
         const foreground = state.article ? !state.article.inert : state.media && target.classList.contains('is-media-active');
         if (!foreground || current <= 0) { setClosed(state, true); return; }
-        setClosed(state, true, false);
+        setClosed(state, true, { focus: false });
         const previous = current - 1;
-        states.filter(item => item.article ? `#${item.article.id}` === links[previous].hash
-          : item.media && item.target.dataset.features.split(' ').map(Number).includes(previous))
-          .filter(item => item.closed).forEach(item => setClosed(item, false, false, true));
+        featureWindows(previous).filter(item => item.closed)
+          .forEach(item => setClosed(item, false, { focus: false, force: true }));
         root.dispatchEvent(new CustomEvent('vision-feature-back', { detail: { index: previous } }));
-        links[previous].focus({ preventScroll: true });
+        featureLinks[previous].focus({ preventScroll: true });
       });
 
       listen(handle, 'pointerdown', event => {
@@ -367,10 +380,20 @@
       });
     });
 
+    const resetFeatureWindows = windows => {
+      stop();
+      windows.forEach(state => {
+        place(state, 0, 0);
+        state.target.classList.remove('window-front');
+        if (state.closed) setClosed(state, false, { focus: false, force: true, raise: false });
+      });
+    };
+    listen(root, 'vision-feature-select', event => resetFeatureWindows(featureWindows(event.detail.index)));
     listen(launcher, 'click', () => {
-      const reopening = currentWindows().filter(state => state.closed);
-      reopening.forEach(state => setClosed(state, false, false));
-      reopening[0]?.handle.focus({ preventScroll: true });
+      const windows = currentWindows();
+      const reopening = windows.find(state => state.closed);
+      resetFeatureWindows(windows);
+      reopening?.handle.focus({ preventScroll: true });
     });
     icons.forEach(item => {
     listen(item.launcher, 'pointerenter', event => {

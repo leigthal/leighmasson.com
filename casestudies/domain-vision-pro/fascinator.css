@@ -314,10 +314,55 @@
 .cs-layout .feature-media { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; }
 .cs-layout .vp-window { position: relative; width: 46%; margin: 0; }
 .cs-layout .vp-window img { display: block; width: 100%; height: auto; }
-.cs-layout .vp-window.glass-window > img { border-radius: inherit; }
-.cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 38%; }
+.cs-layout :is(.vp-window, .static-shared-listing).glass-window {
+  border-color: transparent;
+  background: rgb(15 27 37 / 68%);
+  background-clip: padding-box;
+  box-shadow: 0 1.5rem 4rem #171d222b;
+}
+.cs-layout :is(.vp-window, .static-shared-listing).glass-window > img { border-radius: inherit; }
+@media (prefers-reduced-transparency: reduce) {
+  .cs-layout :is(.vp-window, .static-shared-listing).glass-window { background-color: #202b35; }
+}
+.cs-layout .search-toolbar {
+  position: absolute; z-index: 2; top: -56px; left: 4%; width: 92%; height: 48px;
+  display: flex; align-items: center; gap: 6px; padding: 8px;
+  isolation: isolate; border: 0; border-radius: 999px;
+  background: rgb(15 27 37 / 55%); box-shadow: 0 10px 26px rgb(10 17 24 / 24%), inset 0 1px 1px rgb(255 255 255 / 12%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%); backdrop-filter: blur(24px) saturate(145%);
+}
+.cs-layout .search-toolbar::before,
+.cs-layout :is(.vp-window, .static-shared-listing).glass-window::after {
+  content: ''; position: absolute; inset: 0; width: auto; height: auto; padding: 1px;
+  border-radius: inherit; box-shadow: none; transform: none; pointer-events: none;
+  background: linear-gradient(145deg, rgb(255 255 255 / 52%), rgb(255 255 255 / 15%) 28%, rgb(255 255 255 / 5%) 62%, rgb(255 255 255 / 26%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.cs-layout .search-toolbar::before { z-index: -1; }
+.cs-layout :is(.vp-window, .static-shared-listing).glass-window::after { z-index: 1; }
+.cs-layout .search-toolbar button {
+  position: relative; isolation: isolate; min-width: 0; min-height: 32px; display: inline-flex; flex: 1 1 0; align-items: center; justify-content: center; gap: .55em;
+  padding: 8px; overflow: hidden; border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 13%), rgb(255 255 255 / 7%)); color: #f8fafc; font: 600 clamp(7px, .88vw, 14px)/1 Arial, sans-serif;
+  white-space: nowrap; text-shadow: 0 1px 2px rgb(0 0 0 / 12%); cursor: default; box-shadow: inset 0 1px rgb(255 255 255 / 13%), 0 2px 7px rgb(0 0 0 / 8%);
+}
+.cs-layout .search-toolbar button::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(145deg, rgb(255 255 255 / 48%), rgb(255 255 255 / 14%) 42%, rgb(255 255 255 / 4%) 70%, rgb(255 255 255 / 23%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.cs-layout .search-toolbar button svg { width: 1em; height: .7em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cs-layout .search-toolbar .toolbar-sidebar { flex: 0 0 40px; padding: 8px; background: linear-gradient(180deg, rgb(255 255 255 / 18%), rgb(255 255 255 / 9%)); }
+.cs-layout .search-toolbar .toolbar-sidebar svg { width: 20px; height: 20px; stroke-width: 1.65; }
+.cs-layout .search-toolbar .toolbar-drawn { flex: 1.8 1 0; justify-content: flex-start; border-radius: 9px; background: linear-gradient(180deg, rgb(255 255 255 / 15%), rgb(255 255 255 / 8%)); }
+.cs-layout .search-toolbar .toolbar-buy { background: linear-gradient(180deg, rgb(255 255 255 / 18%), rgb(255 255 255 / 9%)); }
+.cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 38%; z-index: 4; }
 .cs-layout .vision-showcase.is-features-ready .feature-media {
-  position: absolute; inset: 0 0 0 44%; width: 56%; height: 100%; display: block; pointer-events: none;
+  /* Keep the media windows' own stacking order below the feature text. */
+  position: absolute; z-index: 0; inset: 0 0 0 44%; width: 56%; height: 100%; display: block; pointer-events: none;
 }
 .cs-layout .vision-showcase.is-features-ready .vp-window {
   position: absolute; top: 50%; left: 0; width: 46%;
@@ -330,30 +375,19 @@
 }
 .cs-layout .vision-showcase.is-features-ready .vp-window.is-media-active { z-index: 2; }
 .cs-layout .vision-showcase.is-features-ready .vp-window:not(.is-media-active) { pointer-events: none; }
-.cs-layout .vision-showcase.is-features-ready .vp-window.window-front.is-media-active { z-index: 3; }
+.cs-layout .vision-showcase.is-features-ready .vp-window.window-front.is-media-active { z-index: 4; }
 .cs-layout .vision-showcase.is-features-ready .vp-window.is-window-closed,
 .cs-layout .vision-showcase.is-features-ready .vp-window.is-window-closed.window-front {
-  visibility: var(--media-visibility, hidden); z-index: 0; pointer-events: none;
+  visibility: var(--media-visibility, hidden); z-index: -1; pointer-events: none;
 }
 .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { width: 100%; }
 .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: 54%; }
 .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] { width: 38%; left: 4%; }
 .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { width: 100%; }
-@media (max-width: 47.99rem) {
-  .cs-layout .vision-showcase.is-features-ready .feature-article,
-  .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) { justify-content: flex-start; }
-  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 auto; width: 100%; }
-  .cs-layout .vision-showcase.is-features-ready .feature-media { inset: auto 0 2rem; width: 100%; height: 200px; }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { width: 100%; }
-  .cs-layout .vision-showcase.is-features-ready .vp-window { max-width: 140px; }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"],
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { max-width: none; }
-}
-
 /* Larger desktop app windows retain their aspect ratio and accessible controls.
    As in a spatial workspace, enlarged windows may overlap the text pane. */
 @media (min-width: 48rem) {
-  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { z-index: 4; }
+  .cs-layout .vision-showcase #property-search { flex-direction: row-reverse; }
   .cs-layout .vision-showcase.is-features-ready .feature-media {
     --vp-listing-width: min(66%, calc((var(--vision-height) - 13rem) * .732));
   }
@@ -366,38 +400,86 @@
     width: 54.5%; left: auto; max-width: calc((var(--vision-height) - 13rem) * .5605);
   }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] {
-    width: 160%; left: auto; right: 0; max-width: min(calc(100vw - 2rem), calc((var(--vision-height) - 13rem) * 2.1436));
+    /* Align Search with the stage's left edge, outside the shared media column. */
+    width: 160%; left: calc(-44% / .56); right: auto;
+    max-width: min(calc(100vw - 2rem), calc((var(--vision-height) - 13rem) * 2.1436));
   }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] {
     width: 160%; left: auto; right: 0; max-width: min(calc(100vw - 2rem), calc((var(--vision-height) - 13rem) * 1.6395));
   }
 }
 
-/* Phone pairs fill the scene width and stagger vertically; the left window
-   sits higher while the right window uses the space immediately above the dock. */
+/* Phone evidence is sized from the measured space below its text, with
+   separate allowance for tilt, both control sets and the bottom dock. */
 @media (max-width: 47.99rem) {
-  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { z-index: 4; }
-  .cs-layout .vision-showcase.is-features-ready .feature-media {
-    inset: 0 calc(-6% / .88);
-    width: auto;
-    height: 100%;
-  }
+  .cs-layout .vision-showcase.is-features-ready .feature-article,
+  .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) { justify-content: flex-start; }
+  .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy { flex: 0 0 auto; width: 100%; }
+  .cs-layout .vision-showcase.is-features-ready .feature-media { inset: 0 calc(-6% / .88); width: auto; height: 100%; }
   .cs-layout .vision-showcase.is-features-ready .vp-window {
     top: auto; bottom: 3.25rem; left: 0;
     width: min(64%, calc(100% - 16px));
-    max-width: calc((var(--vision-height) - 22rem) * .8165);
+    max-width: calc(var(--media-height-limit, 20rem) * .8165);
     translate: var(--window-x, 0px) var(--window-y, 0px);
   }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2a"],
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
-    left: 8px;
-    bottom: calc(2rem + clamp(16px, 4svh, 48px));
+    left: 24px; bottom: calc(2.5rem + clamp(16px, 4svh, 48px));
   }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: auto; right: 8px; width: min(64%, calc(100% - 16px)); bottom: 2rem; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: auto; right: 24px; bottom: 2.75rem; }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
-    width: min(49%, calc(100% - 16px)); left: 8px;
-    max-width: calc((var(--vision-height) - 22rem) * .6252);
+    width: min(49%, calc(100% - 16px)); max-width: calc(var(--media-height-limit, 20rem) * .6252);
   }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"],
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { left: 0; width: 100%; max-width: none; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] {
+    left: 50%; width: calc(100% - 2rem);
+    translate: calc(-50% + var(--window-x, 0px)) var(--window-y, 0px);
+  }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { max-width: calc(var(--media-height-limit, 20rem) * 2.1436); }
+  .cs-layout .vision-showcase.is-features-ready .search-toolbar { top: -56px; height: 48px; gap: 3px; padding: 8px; }
+  .cs-layout .vision-showcase.is-features-ready .search-toolbar button { gap: .25em; padding: 8px; font-size: clamp(6px, 1.8vw, 8px); }
+  .cs-layout .vision-showcase.is-features-ready .search-toolbar .toolbar-sidebar { flex-basis: 36px; }
+  .cs-layout .vision-showcase.is-features-ready .search-toolbar .toolbar-sidebar svg { width: 18px; height: 18px; }
+  .cs-layout .vision-showcase.is-features-ready .search-toolbar .toolbar-drawn { flex: 1.5 1 0; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { max-width: calc(var(--media-height-limit, 20rem) * 1.6395); }
+}
+
+/* Semantic HTML is also the short-viewport / no-JS alternative. Each feature
+   keeps its own evidence instead of a detached gallery at the end. */
+.cs-layout .vision-showcase .feature-static-media {
+  display: flex; align-items: flex-start; gap: 1rem;
+  flex: 1 1 58%; min-width: 0; pointer-events: auto;
+}
+.cs-layout .vision-showcase .feature-static-media > figure { flex: 1 1 0; min-width: 0; margin: 0; }
+.cs-layout .vision-showcase .feature-static-media img { display: block; width: 100%; height: auto; }
+.cs-layout .vision-showcase .feature-media:empty,
+.cs-layout .vision-showcase.is-features-ready .feature-static-media { display: none; }
+.cs-layout .vision-showcase:not(.is-features-ready) .feature-media { display: none; }
+.cs-layout .vision-showcase:not(.is-features-ready) .vision-feature-stage { display: flex; flex-direction: column; }
+.cs-layout .vision-showcase:not(.is-features-ready) .vision-feature-nav {
+  position: relative; order: -1; bottom: auto; margin-block: 1rem; flex-wrap: wrap;
+}
+.cs-layout .vision-showcase:not(.is-features-ready) .feature-article { gap: 2rem; }
+.cs-layout .vision-showcase:not(.is-features-ready) .feature-copy,
+.cs-layout .vision-showcase:not(.is-features-ready) .vp-window {
+  transform: none; translate: none; scale: none; opacity: 1; visibility: visible;
+}
+.cs-layout .vision-showcase:not(.is-features-ready) .window-controls,
+.cs-layout .vision-showcase:not(.is-features-ready) .glass-window::before,
+.cs-layout .vision-showcase:not(.is-features-ready) .glass-window:not(.vp-window, .static-shared-listing)::after { display: none; }
+@media (max-width: 47.99rem) {
+  .cs-layout .vision-showcase .feature-static-media { width: 100%; flex: 0 0 auto; gap: .75rem; }
+}
+
+/* Follow the closed window vertically while staying centered behind the story. */
+.cs-layout .vision-showcase .window-launcher.is-restore-needed {
+  top: var(--restore-top);
+}
+.cs-layout .vision-showcase .feature-copy h3 { overflow-wrap: anywhere; }
+
+/* The new toolbar belongs to the map's visual envelope. Reserve room for it
+   in the normal-flow fallback and below the copy controls on short phones. */
+.cs-layout .vision-showcase:not(.is-features-ready) #property-search .feature-static-media { padding-top: 2rem; }
+@media (max-width: 47.99rem) and (max-height: 50rem) {
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { bottom: 2rem; }
 }

@@ -16,6 +16,12 @@
   const articles = [...root.querySelectorAll('.feature-article')];
   const mediaWindows = [...root.querySelectorAll('.vp-window')];
   const links = [...root.querySelectorAll('.feature-nav a')];
+  const mediaHost = root.querySelector('.feature-media');
+  const mediaHomes = mediaWindows.map(element => ({ element, parent: element.parentElement, next: element.nextSibling }));
+  const placeMedia = enhanced => mediaHomes.forEach(({ element, parent, next }) => {
+    if (enhanced) mediaHost.append(element);
+    else parent.insertBefore(element, next?.parentElement === parent ? next : null);
+  });
   const navigation = document.querySelector('.portfolio-nav');
   if (!entry || !backdrop || !stage || !headset || !room || !featureTrack || !featureStage || !featureStory || !articles.length) return;
 
@@ -84,21 +90,28 @@
     activeFeature = -1;
   };
 
-  const featuresFit = () => articles.every((article, index) => {
-    const copy = article.querySelector('.feature-copy');
-    const figure = root.querySelector('.feature-media');
-    if (!copy || !figure) return false;
-    const style = getComputedStyle(article);
-    const assetHeight = Math.max(...mediaWindows.filter(window => window.dataset.features.split(' ').map(Number).includes(index)).map(window => window.offsetHeight + 44));
-    const stacked = style.flexDirection.startsWith('column');
-    // Mobile assets bottom-align independently; their control clearance already
-    // accounts for the article's bottom padding, so don't count it twice.
-    const contentHeight = stacked
-      ? copy.offsetHeight + assetHeight + 8
-      : Math.max(copy.offsetHeight, ...mediaWindows.map(window => window.offsetHeight + 44));
-    const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
-    return contentHeight + (stacked ? 0 : padding) <= featureStory.clientHeight + 1;
-  });
+  const sizeFeatureMedia = () => {
+    // Reserve the copy, both sets of window controls, tilt and separation in the
+    // actual story area. A screen-size-only cap misses Safari's shorter viewport.
+    const phone = matchMedia('(max-width: 47.99rem)').matches;
+    mediaWindows.forEach(element => {
+      const copyHeight = Math.max(...element.dataset.features.split(' ').map(Number)
+        .map(index => articles[index].querySelector('.feature-copy').offsetHeight));
+      element.style.setProperty('--media-height-limit', `${Math.max(0, featureStory.clientHeight - copyHeight - (element.dataset.features.includes('1') || element.dataset.features.includes('2') ? 136 : 112))}px`);
+    });
+    return phone;
+  };
+  const featuresFit = () => {
+    const phone = sizeFeatureMedia();
+    return articles.every((article, index) => {
+      const copy = article.querySelector('.feature-copy');
+      const assets = mediaWindows.filter(element => element.dataset.features.split(' ').map(Number).includes(index));
+      if (phone) return assets.every(element =>
+        parseFloat(element.style.getPropertyValue('--media-height-limit')) >= 140 &&
+        copy.offsetHeight + element.offsetHeight + 80 <= featureStory.clientHeight + 1);
+      return Math.max(copy.offsetHeight, ...assets.map(element => element.offsetHeight + 44)) + 24 <= featureStory.clientHeight + 1;
+    });
+  };
 
   const paintFeature = (article, opacity, scale) => {
     article.style.setProperty('--feature-opacity', opacity.toFixed(4));
@@ -306,9 +319,13 @@
     if (environment) environment.style.opacity = environmentReady && reduced.matches ? '1' : '0';
     stage.removeAttribute('style');
     // Measure the actual content before pinning; short viewports keep readable stacked content.
+    placeMedia(true);
     root.classList.toggle('is-features-ready', featureMediaReady && !reduced.matches);
     featuresEnabled = featureMediaReady && !reduced.matches && featuresFit();
     root.classList.toggle('is-features-ready', featuresEnabled);
+    root.dataset.featureMode = featuresEnabled ? 'workspace' : 'flow';
+    root.dataset.featureReady = String(sceneSettled);
+    placeMedia(featuresEnabled);
     clearFeatures();
     measure();
   };
@@ -379,19 +396,29 @@
   links.forEach((link, index) => listen(link, 'click', event => {
     if (!featuresEnabled || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    root.dispatchEvent(new CustomEvent('vision-feature-select', { detail: { index } }));
     jumpToFeature(index, true, true);
   }));
 
   const imageReady = image => new Promise((resolve, reject) => {
+    let finished = false;
+    const finish = (complete, value) => { if (!finished) { finished = true; complete(value); } };
     const loaded = () => {
-      if (image.decode) image.decode().then(resolve, reject);
-      else resolve();
+      if (finished || !image.complete || !image.naturalWidth) return;
+      const source = image.currentSrc || image.src;
+      if (!image.decode) { finish(resolve); return; }
+      image.decode().then(() => finish(resolve), () => {
+        // A responsive source switch cancels an in-flight decode. Keep listening
+        // for the final source rather than permanently failing the whole scene.
+        if (image.complete && image.naturalWidth) {
+          if ((image.currentSrc || image.src) === source) finish(resolve);
+          else loaded();
+        }
+      });
     };
-    // Responsive sources can still be selected when a lazy image becomes eager.
-    // Wait for that source to load before decoding it for the scene.
-    if (image.complete && image.naturalWidth) { loaded(); return; }
-    listen(image, 'load', loaded, { once: true });
-    listen(image, 'error', reject, { once: true });
+    listen(image, 'load', loaded);
+    listen(image, 'error', error => finish(reject, error));
+    loaded();
   });
   const featureImages = mediaWindows.map(window => window.querySelector('img'));
   const images = [headset, room, ...featureImages, environment];
@@ -432,6 +459,9 @@
     root.style.removeProperty('--feature-scroll-step');
     root.style.removeProperty('--feature-intro-opacity');
     featuresEnabled = false;
+    placeMedia(false);
+    delete root.dataset.featureMode;
+    delete root.dataset.featureReady;
     clearFeatures();
     if (stage.parentElement !== entry) entry.append(stage);
     stage.removeAttribute('style');
