@@ -1,0 +1,303 @@
+/* The room stays still behind the headset entrance and feature depth sequence. */
+.cs-layout .vision-showcase {
+  --vision-nav-height: 4.5rem;
+  --vision-height: calc(100svh - var(--vision-nav-height));
+  --vision-dock-gap: 32px;
+  position: relative;
+  isolation: isolate;
+  overflow-anchor: none;
+  overflow: clip;
+  padding: 0;
+  background: var(--cream);
+}
+.cs-layout .vision-showcase::before { content: none; }
+.cs-layout .vision-showcase::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 48px;
+  background: linear-gradient(to top, rgb(0 0 0 / 28%) 0%, rgb(0 0 0 / 0%) 100%);
+  pointer-events: none;
+}
+.cs-layout .vision-showcase .vision-backdrop {
+  position: sticky;
+  top: var(--vision-nav-height);
+  height: var(--vision-height);
+  margin-bottom: calc(-1 * var(--vision-height));
+  z-index: -1;
+  pointer-events: none;
+  background: #536254;
+}
+.cs-layout .vision-showcase .vision-backdrop picture { display: contents; }
+.cs-layout .vision-showcase .vision-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 53%;
+}
+.cs-layout .vision-showcase .vision-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #07171270, #07171214 58%, #07171245);
+}
+.cs-layout .vision-showcase .vision-backdrop .vision-environment {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.cs-layout .vision-showcase .vision-entry { position: relative; }
+.cs-layout .vision-showcase .vision-entry-stage {
+  position: relative;
+  height: min(52rem, var(--vision-height));
+  min-height: 30rem;
+  overflow: clip;
+}
+.cs-layout .vision-showcase .vision-title {
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(3rem, 9svh, 7rem);
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 30px #07171266;
+}
+.cs-layout .vision-showcase .vision-title h2 {
+  margin: 0;
+  font-size: clamp(3rem, 6.8vw, 6rem);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+}
+.cs-layout .vision-showcase .vision-headset {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate3d(0, 16%, 0) scale(.8);
+  transform-origin: 50% 53%;
+}
+.cs-layout .vision-showcase .vision-headset[hidden] { display: none; }
+.cs-layout .vision-showcase .vision-headset img {
+  /* Centre the complete transparent frame, even when wider than the viewport. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 146vw;
+  max-width: none;
+  height: auto;
+}
+.cs-layout .vision-showcase .vision-scroll-cue {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  margin: 0;
+  padding: .65rem 1.1rem;
+  color: #fff;
+  background: #14271f99;
+  border: 1px solid #ffffff4d;
+  border-radius: 3rem;
+  font-size: .8125rem;
+  letter-spacing: .02em;
+}
+.cs-layout .vision-showcase .vision-scroll-cue span { margin-left: .7rem; }
+
+/* Only enable the long, pinned entrance after both scene images are ready. */
+.cs-layout .vision-showcase.is-vision-ready .vision-entry { height: calc(var(--vision-height) * 3); }
+.cs-layout .vision-showcase.is-vision-ready .vision-entry-stage {
+  position: sticky;
+  top: var(--vision-nav-height);
+  height: var(--vision-height);
+  min-height: 0;
+}
+.cs-layout .vision-showcase.is-vision-ready .vision-headset {
+  transform: translate3d(0, var(--headset-y, 90svh), 0) scale(var(--headset-scale, .9));
+  opacity: var(--headset-opacity, 1);
+  will-change: transform, opacity;
+}
+.cs-layout .vision-showcase.is-vision-ready .vision-title { opacity: var(--title-opacity, 1); }
+.cs-layout .vision-showcase.is-vision-ready .vision-scroll-cue {
+  display: block;
+  opacity: var(--cue-opacity, 1);
+}
+
+.cs-layout .vision-showcase .vision-features { position: relative; padding-block: 1.5rem 2rem; }
+.cs-layout .vision-showcase .vision-feature-nav {
+  position: sticky;
+  top: auto;
+  bottom: max(var(--vision-dock-gap), env(safe-area-inset-bottom));
+  z-index: 5;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: .25rem;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: .45rem;
+  border: 1px solid #ffffffb3;
+  border-radius: 3rem;
+  background: #f9fbf7f5;
+  box-shadow: 0 .5rem 2rem #0c251b26;
+}
+.cs-layout .vision-showcase .feature-nav a {
+  padding: .65rem 1.1rem;
+  border: 0;
+  border-radius: 2rem;
+  color: #25392c;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.cs-layout .vision-showcase .feature-nav a:hover { background: #00583712; }
+.cs-layout .vision-showcase .feature-nav a[aria-current="true"] { background: var(--deep-green); color: #fff; }
+.cs-layout .vision-showcase .feature-nav a:focus-visible { outline-offset: 2px; }
+.cs-layout .vision-showcase .feature-story { position: relative; z-index: 1; width: 100%; pointer-events: none; }
+.cs-layout .vision-showcase .feature-article {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  min-height: max(38rem, var(--vision-height));
+  padding-block: clamp(4rem, 8vw, 7rem);
+  border: 0;
+  scroll-margin-top: calc(var(--vision-nav-height) + 6rem);
+}
+.cs-layout .vision-showcase .feature-article:nth-child(even) { flex-direction: row-reverse; }
+/* Feature text reuses the goal section's .glass-window material and controls. */
+.cs-layout .vision-showcase .feature-copy { flex: 1 1 40%; padding: clamp(1.5rem, 3vw, 2.5rem); pointer-events: auto; }
+.cs-layout .vision-showcase .feature-copy h3 { font-size: clamp(2rem, 3.1vw, 2.9rem); }
+.cs-layout .vision-showcase .feature-copy p { font-size: 1rem; line-height: 1.65; }
+.cs-layout .vision-showcase .feature-copy .eyebrow { font-size: .7rem; }
+.cs-layout .vision-showcase .feature-figure {
+  pointer-events: auto;
+  position: relative;
+  display: block;
+  flex: 1.45 1 58%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.cs-layout .vision-showcase .feature-figure img { width: 100%; border-radius: 0; box-shadow: none; }
+
+/* One viewport holds every feature in the same place. Only scale/opacity change. */
+.cs-layout .vision-showcase.is-vision-ready.is-features-ready .vision-features {
+  /* Start where the headset's pinned scene ends, without another viewport of travel. */
+  margin-top: calc(-1 * var(--vision-height));
+  padding-top: 0;
+}
+.cs-layout .vision-showcase.is-features-ready .vision-feature-track { height: calc(var(--vision-height) * 6.2); }
+.cs-layout .vision-showcase.is-features-ready .vision-feature-stage {
+  position: sticky;
+  top: var(--vision-nav-height);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: var(--vision-height);
+  padding-block: 1rem max(var(--vision-dock-gap), env(safe-area-inset-bottom));
+}
+.cs-layout .vision-showcase.is-features-ready .vision-feature-nav { position: relative; top: auto; bottom: auto; flex: 0 0 auto; }
+.cs-layout .vision-showcase.is-features-ready .feature-story { position: relative; flex: 1 1 auto; min-height: 0; }
+.cs-layout .vision-showcase.is-features-ready .feature-article,
+.cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) {
+  position: absolute;
+  inset: 0;
+  flex-direction: row;
+  min-height: 0;
+  height: 100%;
+  padding-block: 0 1.5rem;
+  visibility: var(--feature-visibility, hidden);
+  pointer-events: none;
+}
+/* A fading parent becomes a backdrop root and prevents the glass from blurring the room.
+   Animate the glass window and the unframed image directly instead. */
+.cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy,
+.cs-layout .vision-showcase.is-features-ready .feature-article > .feature-figure {
+  pointer-events: none;
+  opacity: calc(var(--feature-opacity, 0) * var(--window-open, 1));
+  transform: perspective(var(--window-depth, 1400px)) rotateX(var(--window-rx, 0deg)) rotateY(var(--window-ry, 0deg)) rotateZ(var(--window-rz, 0deg)) scale(var(--feature-scale, .78));
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.cs-layout .vision-showcase.is-features-ready .feature-article.is-feature-current { pointer-events: none; }
+.cs-layout .vision-showcase.is-features-ready .feature-article.is-feature-current > .has-window-handle:not([inert]) { pointer-events: auto; }
+.cs-layout .vision-showcase .has-window-handle[inert] { pointer-events: none; }
+.cs-layout .vision-showcase .image-attribution {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  color: #fff;
+  text-shadow: 0 1px 3px #0006;
+  text-align: right;
+}
+.cs-layout .vision-showcase .image-attribution a { color: inherit; }
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cs-layout .vision-showcase .vision-feature-nav {
+    background: rgb(249 251 247 / 84%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
+  }
+}
+@media (max-width: 47.99rem) {
+  .cs-layout .vision-showcase { --vision-nav-height: 4rem; }
+  .cs-layout .vision-showcase .vision-title { padding-top: 4rem; }
+  .cs-layout .vision-showcase .vision-title h2 { font-size: clamp(2.7rem, 11.5vw, 4.4rem); }
+  .cs-layout .vision-showcase .vision-headset img { width: 175vw; }
+  .cs-layout .vision-showcase.is-vision-ready .vision-entry { height: calc(var(--vision-height) * 2.3); }
+  .cs-layout .vision-showcase .vision-features { padding-top: 1rem; }
+  .cs-layout .vision-showcase .vision-feature-nav { gap: .1rem; padding: .35rem; }
+  .cs-layout .vision-showcase .feature-nav a { font-size: .6875rem; padding: .65rem .65rem; }
+  .cs-layout .vision-showcase .feature-article,
+  .cs-layout .vision-showcase .feature-article:nth-child(even) { flex-direction: column; min-height: 0; gap: 2.25rem; padding-block: 3rem; align-items: stretch; }
+  .cs-layout .vision-showcase .feature-copy { flex: 0 1 auto; }
+  .cs-layout .vision-showcase .feature-figure { flex: 0 1 auto; }
+  .cs-layout .vision-showcase .feature-copy { padding: 1.6rem; }
+  .cs-layout .vision-showcase .feature-copy p { font-size: .9375rem; }
+  .cs-layout .vision-showcase.is-features-ready .feature-article,
+  .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) { flex-direction: column; justify-content: center; gap: 2.25rem; padding-block: 0 1.5rem; }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy,
+  .cs-layout .vision-showcase.is-features-ready .feature-figure { flex: 0 0 auto; }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy { padding: 1.25rem; }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy h3 { font-size: clamp(1.75rem, 6vw, 2.3rem); }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy p { font-size: .875rem; line-height: 1.5; }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy .eyebrow { margin-bottom: .65rem; font-size: .65rem; }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy h3 + p { margin-top: 1rem; }
+  .cs-layout .vision-showcase.is-features-ready .feature-copy p + p { margin-top: .75rem; }
+  .cs-layout .vision-showcase.is-features-ready .vision-feature-nav { top: auto; }
+  .cs-layout .vision-showcase .image-attribution { font-size: .6875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-layout .vision-showcase .vision-backdrop { position: absolute; inset: 0 0 auto; height: 34rem; margin-bottom: 0; }
+  .cs-layout .vision-showcase .vision-entry-stage { height: 34rem; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cs-layout .vision-showcase .vision-feature-nav { background: #f9fbf7; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Keep both layers in the same viewport throughout forward and reverse playback.
+   Their document spacers remain intact, so scrolling never relocates live windows. */
+.cs-layout .vision-showcase.is-vision-ready.is-scene-pinned .vision-entry-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--vision-nav-height);
+  width: 100%;
+  pointer-events: none;
+}
+.cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
+  position: fixed;
+  top: var(--vision-nav-height);
+  left: 6%;
+  right: 6%;
+  width: 88%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+}
