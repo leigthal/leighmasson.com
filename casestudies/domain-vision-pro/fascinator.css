@@ -12,11 +12,14 @@
   background: var(--cream);
 }
 .cs-layout .vision-showcase::before { content: none; }
-.cs-layout .vision-showcase::after {
-  content: "";
+.cs-layout .vision-showcase .vision-credit {
   position: absolute;
   inset: auto 0 0;
+  z-index: 1;
   height: 48px;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 16px;
   background: linear-gradient(to top, rgb(0 0 0 / 28%) 0%, rgb(0 0 0 / 0%) 100%);
   pointer-events: none;
 }
@@ -233,13 +236,16 @@
 .cs-layout .vision-showcase .image-attribution {
   position: relative;
   z-index: 2;
-  width: 100%;
-  margin-top: 0;
+  width: 88%;
+  max-width: var(--max-width);
+  margin-block: 0;
   padding: 0;
+  pointer-events: auto;
   background: none;
   color: #fff;
   text-shadow: 0 1px 3px #0006;
   text-align: right;
+  line-height: 1.4;
 }
 .cs-layout .vision-showcase .image-attribution a { color: inherit; }
 
@@ -284,8 +290,9 @@
 
 /* Keep both layers in the same viewport throughout forward and reverse playback.
    Their document spacers remain intact, so scrolling never relocates live windows. */
-/* Keep the headset natively sticky. Its visible animation stays within the
-   entry runway, so no sticky/fixed handoff or oversized moving clip is needed. */
+/* The headset keeps native sticky positioning throughout its lifecycle.
+   Switching it between fixed and sticky makes WebKit drop its painted layer
+   at the upward-scroll handoff. Native sticky releases continuously. */
 .cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
   position: fixed;
   top: var(--vision-nav-height);

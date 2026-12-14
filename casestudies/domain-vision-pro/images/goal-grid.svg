@@ -1,0 +1,25 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_925_210)">
+<g clip-path="url(#clip1_925_210)">
+<path d="M512 0V1024" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M308 0V1024" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M716 0V1024" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M0 716H1024" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M0 512H1024" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M0 308H1024" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M0 1024L1024 0" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M1024 1024L0 0" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M1024 512C1024 794.8 794.8 1024 512 1024C229.2 1024 0 794.8 0 512C0 229.2 229.2 0 512 0C794.8 0 1024 229.2 1024 512Z" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M512 128C724.1 128 896 299.9 896 512C896 724.1 724.1 896 512 896C299.9 896 128 724.1 128 512C128 299.9 299.9 128 512 128Z" stroke-miterlimit="10" stroke="#0EA800"/>
+<path d="M716 512C716 624.7 624.7 716 512 716C399.3 716 308 624.7 308 512C308 399.3 399.3 308 512 308C624.7 308 716 399.3 716 512Z" stroke-miterlimit="10" stroke="#0EA800"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_925_210">
+<rect width="1024" height="1024" fill="white"/>
+</clipPath>
+<clipPath id="clip1_925_210">
+<rect width="1024" height="1024" fill="white"/>
+</clipPath>
+</defs>
+</svg>

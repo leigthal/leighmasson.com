@@ -236,20 +236,33 @@
 .cs-layout .goal-window .lead { font-size: clamp(1.25rem, 2vw, 1.6rem); font-weight: 400; line-height: 1.5; }
 .cs-layout .goal-window strong { font-weight: 600; }
 .cs-layout .goal-window .goal-label { display: block; margin-bottom: .5rem; }
-.cs-layout .goal-reopen {
+.cs-layout .opening-scene .goal-launcher {
   position: absolute;
   left: 50%;
   top: 50%;
-  translate: -50% -50%;
-  padding: .7rem 1.2rem;
-  border: 1px solid #ffffffb3;
-  border-radius: 2rem;
-  background: #f9fbf7e6;
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
+  z-index: 1;
 }
-.cs-layout .goal-reopen[hidden] { display: none; }
+.cs-layout .goal-launcher .domain-icon-edge,
+.cs-layout .goal-launcher .domain-icon-base { background: #f4f6f1; }
+.cs-layout .goal-launcher .domain-icon-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: .55;
+  transform: translateZ(7px);
+}
+.cs-layout .goal-launcher .domain-icon-logo {
+  width: 64%;
+  height: 64%;
+  inset: 18%;
+  filter: drop-shadow(0 3px 2px #0004);
+}
+.cs-layout .goal-launcher .domain-icon-sheen {
+  background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 35%), #ffffff70, transparent 65%);
+}
 .cs-layout .opening-scene .photo-credit { position: absolute; inset-inline: 0; bottom: 1.25rem; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .cs-layout .glass-window { background: rgb(255 255 255 / 58%); -webkit-backdrop-filter: blur(28px) saturate(135%); backdrop-filter: blur(28px) saturate(135%); }
@@ -296,9 +309,6 @@
 .cs-layout .press-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 2rem; flex: 1.7 1 32rem; min-width: 0; }
 .cs-layout .press-list li { flex: 1 1 13rem; }
 .cs-layout .press-list a { font-size: 1.125rem; }
-.cs-layout .closing-copy { border-top: 1px solid var(--line); padding-top: 3rem; margin-top: 3.5rem; max-width: none; }
-.cs-layout .closing-copy p { max-width: 68ch; }
-.cs-layout .closing-copy .closing-line { margin-top: 2rem; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.4; letter-spacing: -.02em; }
 .cs-layout .portfolio-footer { border-top: 1px solid var(--line); padding-block: 1.75rem; color: var(--muted); font-size: .8125rem; }
 .cs-layout .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
 .cs-layout .footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
@@ -352,7 +362,6 @@
   .cs-layout .ios-recognition .recognition-title { font-size: 3.5rem; }
   .cs-layout .press-list { gap: .75rem; }
   .cs-layout .press-list li { flex-basis: 100%; }
-  .cs-layout .closing-copy { padding-top: 2rem; margin-top: 2.5rem; }
   .cs-layout .footer-links { gap: .75rem 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce), (pointer: coarse) {

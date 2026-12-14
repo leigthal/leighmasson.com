@@ -36,6 +36,7 @@
   launcher.append(stack, caption);
   featureStage.prepend(launcher);
   const icon = { launcher, tiltX: 0, tiltY: 0, aimX: 0, aimY: 0, pointerBounds: null, featureVisible: false, introComplete: false };
+  const icons = [icon];
   let dragging = null;
   let dragFrame = 0;
   let motionFrame = 0;
@@ -158,13 +159,13 @@
     state.target.style.setProperty('--window-scale', (1 - .08 * progress).toFixed(4));
     state.target.classList.toggle('is-window-closed', state.closed && progress === 1);
   };
-  const paintTilt = () => {
-    launcher.style.setProperty('--icon-rx', `${(-icon.tiltY * 24).toFixed(3)}deg`);
-    launcher.style.setProperty('--icon-ry', `${(icon.tiltX * 24).toFixed(3)}deg`);
-    launcher.style.setProperty('--icon-x', `${(icon.tiltX * 4).toFixed(3)}px`);
-    launcher.style.setProperty('--icon-y', `${(icon.tiltY * 4).toFixed(3)}px`);
-    launcher.style.setProperty('--shine-x', `${(50 + icon.tiltX * 30).toFixed(2)}%`);
-    launcher.style.setProperty('--shine-y', `${(35 + icon.tiltY * 25).toFixed(2)}%`);
+  const paintTilt = (item = icon) => {
+    item.launcher.style.setProperty('--icon-rx', `${(-item.tiltY * 24).toFixed(3)}deg`);
+    item.launcher.style.setProperty('--icon-ry', `${(item.tiltX * 24).toFixed(3)}deg`);
+    item.launcher.style.setProperty('--icon-x', `${(item.tiltX * 4).toFixed(3)}px`);
+    item.launcher.style.setProperty('--icon-y', `${(item.tiltY * 4).toFixed(3)}px`);
+    item.launcher.style.setProperty('--shine-x', `${(50 + item.tiltX * 30).toFixed(2)}%`);
+    item.launcher.style.setProperty('--shine-y', `${(35 + item.tiltY * 25).toFixed(2)}%`);
   };
   const tick = timestamp => {
     motionFrame = 0;
@@ -179,158 +180,184 @@
         paintClosure(state);
       }
     });
-    const difference = Math.abs(icon.tiltX - icon.aimX) + Math.abs(icon.tiltY - icon.aimY);
-    if (difference > .001) {
-      icon.tiltX += (icon.aimX - icon.tiltX) * .2;
-      icon.tiltY += (icon.aimY - icon.tiltY) * .2;
-      paintTilt(); again = true;
-    } else if (icon.tiltX !== icon.aimX || icon.tiltY !== icon.aimY) {
-      icon.tiltX = icon.aimX; icon.tiltY = icon.aimY; paintTilt();
-    }
-    if (again) scheduleMotion();
-  };
-  const scheduleMotion = () => { if (!motionFrame) motionFrame = requestAnimationFrame(tick); };
-  const resetTilt = () => {
-    const changed = icon.aimX || icon.aimY || icon.tiltX || icon.tiltY;
-    icon.aimX = icon.aimY = icon.tiltX = icon.tiltY = 0;
-    icon.pointerBounds = null;
-    if (changed) paintTilt();
-  };
-  const restoreAccessibility = state => {
-    state.target.inert = state.originalInert;
-    if (state.originalAriaHidden === null) state.target.removeAttribute('aria-hidden');
-    else state.target.setAttribute('aria-hidden', state.originalAriaHidden);
-  };
-  const setClosed = (state, closed, focus = true) => {
-    if (!enabled(state)) return;
-    stop(); bringForward(state);
-    state.closed = closed;
-    if (state.reopen) state.reopen.hidden = !closed;
-    if (closed) {
-      state.target.inert = true;
-      state.target.setAttribute('aria-hidden', 'true');
-    } else {
-      restoreAccessibility(state);
-      state.target.classList.remove('is-window-closed');
-    }
-    sync();
-    if (reduced.matches) {
-      state.progress = closed ? 1 : 0; state.animation = null; paintClosure(state);
-    } else {
-      state.animation = { from: state.progress, to: closed ? 1 : 0, started: performance.now(), duration: Math.max(90, 280 * Math.abs((closed ? 1 : 0) - state.progress)) };
-      scheduleMotion();
-    }
-    if (focus) (closed ? state.reopen || launcher : state.handle).focus({ preventScroll: true });
-  };
-
-  targets.forEach(target => {
-    const article = target.closest('.feature-article');
-    const feature = article?.querySelector('.eyebrow')?.textContent.replace(/^\d+\s*\/\s*/, '').trim();
-    const label = article ? `${feature} ${target.matches('.feature-figure') ? 'image' : 'window'}` : 'goal window';
-    const handle = document.createElement('button');
-    handle.type = 'button';
-    handle.className = 'window-handle';
-    handle.setAttribute('aria-label', `Move ${label}`);
-    handle.title = 'Drag to move. Arrow keys adjust; Home resets. Double-click to reset.';
-    handle.disabled = true;
-    const controls = document.createElement('div');
-    controls.className = 'window-controls';
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'window-close';
-    closeButton.setAttribute('aria-label', `Close ${label}`);
-    closeButton.title = `Close ${label}`;
-    const closeCircle = document.createElement('span');
-    closeCircle.className = 'window-close-circle';
-    closeCircle.setAttribute('aria-hidden', 'true');
-    const closeGlyph = document.createElement('img');
-    closeGlyph.className = 'window-close-glyph';
-    closeGlyph.src = 'images/xmark-circle-fill-white.webp';
-    closeGlyph.alt = '';
-    closeGlyph.draggable = false;
-    closeCircle.append(closeGlyph);
-    closeButton.append(closeCircle);
-    controls.append(closeButton, handle);
-
-    const state = { target, article, handle, controls, closeButton, x: 0, y: 0,
-      closed: false, progress: 0, animation: null,
-      originalInert: target.inert, originalAriaHidden: target.getAttribute('aria-hidden') };
-    if (!article) {
-      const reopen = document.createElement('button');
-      reopen.type = 'button';
-      reopen.className = 'goal-reopen';
-      reopen.textContent = 'Reopen goal';
-      reopen.hidden = true;
-      target.closest('.opening-scene').append(reopen);
-      state.reopen = reopen;
-      listen(reopen, 'click', () => setClosed(state, false));
-    }
-    states.push(state);
-    target.append(controls);
-    target.classList.add('has-window-handle');
-
-    listen(closeButton, 'click', () => setClosed(state, true));
-
-    listen(handle, 'pointerdown', event => {
-      if (event.button !== 0 || !event.isPrimary || !enabled(state) || state.closed) return;
-      stop();
-      bringForward(state);
-      dragging = { state, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, clientX: event.clientX, clientY: event.clientY, x: state.x, y: state.y, bounds: limits(state) };
-      handle.setPointerCapture(event.pointerId);
-      handle.focus({ preventScroll: true });
-      handle.classList.add('is-dragging');
-      document.body.classList.add('is-window-dragging');
-      event.preventDefault();
-    });
-    listen(handle, 'pointermove', event => {
-      if (!dragging || dragging.state !== state || event.pointerId !== dragging.pointerId) return;
-      dragging.clientX = event.clientX;
-      dragging.clientY = event.clientY;
-      if (!dragFrame) dragFrame = requestAnimationFrame(drawDrag);
-    });
-    listen(handle, 'pointerup', event => {
-      if (!dragging || dragging.state !== state || event.pointerId !== dragging.pointerId) return;
-      dragging.clientX = event.clientX;
-      dragging.clientY = event.clientY;
-      stop();
-    });
-    listen(handle, 'pointercancel', () => { if (dragging?.state === state) stop(true); });
-    listen(handle, 'lostpointercapture', () => { if (dragging?.state === state) stop(); });
-    listen(handle, 'dblclick', event => { event.preventDefault(); stop(); place(state, 0, 0); });
-    listen(handle, 'keydown', event => {
+    icons.forEach(item => {
+        const difference = Math.abs(item.tiltX - item.aimX) + Math.abs(item.tiltY - item.aimY);
+        if (difference > .001) {
+          item.tiltX += (item.aimX - item.tiltX) * .2;
+          item.tiltY += (item.aimY - item.tiltY) * .2;
+          paintTilt(item); again = true;
+        } else if (item.tiltX !== item.aimX || item.tiltY !== item.aimY) {
+          item.tiltX = item.aimX; item.tiltY = item.aimY; paintTilt(item);
+        }
+      });
+      if (again) scheduleMotion();
+    };
+    const scheduleMotion = () => { if (!motionFrame) motionFrame = requestAnimationFrame(tick); };
+    const resetTilt = (items) => {
+      (Array.isArray(items) ? items : icons).forEach(item => {
+        const changed = item.aimX || item.aimY || item.tiltX || item.tiltY;
+        item.aimX = item.aimY = item.tiltX = item.tiltY = 0;
+        item.pointerBounds = null;
+        if (changed) paintTilt(item);
+      });
+    };
+    const restoreAccessibility = state => {
+      state.target.inert = state.originalInert;
+      if (state.originalAriaHidden === null) state.target.removeAttribute('aria-hidden');
+      else state.target.setAttribute('aria-hidden', state.originalAriaHidden);
+    };
+    const setClosed = (state, closed, focus = true) => {
       if (!enabled(state)) return;
-      const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      if (directions[event.key]) {
-        event.preventDefault(); event.stopPropagation(); stop(); bringForward(state);
-        const [x, y] = directions[event.key];
-        const step = event.shiftKey ? 40 : 10;
-        move(state, state.x + x * step, state.y + y * step);
-      } else if (['Home', 'Escape', 'Enter', ' '].includes(event.key)) {
-        event.preventDefault(); event.stopPropagation();
-        if (event.key === 'Escape' && dragging?.state === state) stop(true);
-        else { stop(); place(state, 0, 0); }
+      stop(); bringForward(state);
+      state.closed = closed;
+      if (state.reopen) state.reopen.hidden = !closed;
+      if (closed) {
+        state.target.inert = true;
+        state.target.setAttribute('aria-hidden', 'true');
+      } else {
+        restoreAccessibility(state);
+        state.target.classList.remove('is-window-closed');
       }
-    });
-  });
+      sync();
+      if (reduced.matches) {
+        state.progress = closed ? 1 : 0; state.animation = null; paintClosure(state);
+      } else {
+        state.animation = { from: state.progress, to: closed ? 1 : 0, started: performance.now(), duration: Math.max(90, 280 * Math.abs((closed ? 1 : 0) - state.progress)) };
+        scheduleMotion();
+      }
+      if (focus) (closed ? state.reopen || launcher : state.handle).focus({ preventScroll: true });
+    };
 
-  listen(launcher, 'click', () => {
-    const reopening = currentWindows().filter(state => state.closed);
-    reopening.forEach(state => setClosed(state, false, false));
-    reopening[0]?.handle.focus({ preventScroll: true });
-  });
-  listen(launcher, 'pointerenter', event => {
-    if (event.pointerType === 'touch' || reduced.matches || !finePointer.matches) return;
-    icon.pointerBounds = launcher.getBoundingClientRect();
-  });
-  listen(launcher, 'pointermove', event => {
-    const box = icon.pointerBounds;
-    if (!box || event.pointerType === 'touch' || reduced.matches || !finePointer.matches) return;
-    icon.aimX = limit((event.clientX - box.left) / box.width * 2 - 1, -1, 1);
-    icon.aimY = limit((event.clientY - box.top) / box.height * 2 - 1, -1, 1);
-    scheduleMotion();
-  });
-  listen(launcher, 'pointerleave', () => {
-    icon.pointerBounds = null; icon.aimX = icon.aimY = 0; scheduleMotion();
+    targets.forEach(target => {
+      const article = target.closest('.feature-article');
+      const feature = article?.querySelector('.eyebrow')?.textContent.replace(/^\d+\s*\/\s*/, '').trim();
+      const label = article ? `${feature} ${target.matches('.feature-figure') ? 'image' : 'window'}` : 'goal window';
+      const handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'window-handle';
+      handle.setAttribute('aria-label', `Move ${label}`);
+      handle.title = 'Drag to move. Arrow keys adjust; Home resets. Double-click to reset.';
+      handle.disabled = true;
+      const controls = document.createElement('div');
+      controls.className = 'window-controls';
+      const closeButton = document.createElement('button');
+      closeButton.type = 'button';
+      closeButton.className = 'window-close';
+      closeButton.setAttribute('aria-label', `Close ${label}`);
+      closeButton.title = `Close ${label}`;
+      const closeCircle = document.createElement('span');
+      closeCircle.className = 'window-close-circle';
+      closeCircle.setAttribute('aria-hidden', 'true');
+      const closeGlyph = document.createElement('img');
+      closeGlyph.className = 'window-close-glyph';
+      closeGlyph.src = 'images/xmark-circle-fill-white.webp';
+      closeGlyph.alt = '';
+      closeGlyph.draggable = false;
+      closeCircle.append(closeGlyph);
+      closeButton.append(closeCircle);
+      controls.append(closeButton, handle);
+
+      const state = { target, article, handle, controls, closeButton, x: 0, y: 0,
+        closed: false, progress: 0, animation: null,
+        originalInert: target.inert, originalAriaHidden: target.getAttribute('aria-hidden') };
+      if (!article) {
+        const reopen = document.createElement('button');
+        reopen.type = 'button';
+        reopen.className = 'window-launcher goal-launcher';
+        reopen.setAttribute('aria-label', 'Open goal window');
+        reopen.title = 'Open goal window';
+        const goalStack = document.createElement('span');
+        goalStack.className = 'domain-icon-stack';
+        goalStack.setAttribute('aria-hidden', 'true');
+        ['edge', 'base', 'grid', 'logo', 'sheen'].forEach(layer => {
+          const element = document.createElement(['grid', 'logo'].includes(layer) ? 'img' : 'span');
+          element.className = `domain-icon-${layer}`;
+          if (layer === 'grid' || layer === 'logo') {
+            element.src = `images/goal-${layer === 'grid' ? 'grid' : 'target'}.svg`;
+            element.alt = ''; element.draggable = false;
+          }
+          goalStack.append(element);
+        });
+        const goalCaption = document.createElement('span');
+        goalCaption.className = 'domain-icon-caption';
+        goalCaption.textContent = 'goal';
+        goalCaption.setAttribute('aria-hidden', 'true');
+        reopen.append(goalStack, goalCaption);
+        icons.push({ launcher: reopen, tiltX: 0, tiltY: 0, aimX: 0, aimY: 0, pointerBounds: null });
+        reopen.hidden = true;
+        target.closest('.opening-scene').append(reopen);
+        state.reopen = reopen;
+        listen(reopen, 'click', () => setClosed(state, false));
+      }
+      states.push(state);
+      target.append(controls);
+      target.classList.add('has-window-handle');
+
+      listen(closeButton, 'click', () => setClosed(state, true));
+
+      listen(handle, 'pointerdown', event => {
+        if (event.button !== 0 || !event.isPrimary || !enabled(state) || state.closed) return;
+        stop();
+        bringForward(state);
+        dragging = { state, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, clientX: event.clientX, clientY: event.clientY, x: state.x, y: state.y, bounds: limits(state) };
+        handle.setPointerCapture(event.pointerId);
+        handle.focus({ preventScroll: true });
+        handle.classList.add('is-dragging');
+        document.body.classList.add('is-window-dragging');
+        event.preventDefault();
+      });
+      listen(handle, 'pointermove', event => {
+        if (!dragging || dragging.state !== state || event.pointerId !== dragging.pointerId) return;
+        dragging.clientX = event.clientX;
+        dragging.clientY = event.clientY;
+        if (!dragFrame) dragFrame = requestAnimationFrame(drawDrag);
+      });
+      listen(handle, 'pointerup', event => {
+        if (!dragging || dragging.state !== state || event.pointerId !== dragging.pointerId) return;
+        dragging.clientX = event.clientX;
+        dragging.clientY = event.clientY;
+        stop();
+      });
+      listen(handle, 'pointercancel', () => { if (dragging?.state === state) stop(true); });
+      listen(handle, 'lostpointercapture', () => { if (dragging?.state === state) stop(); });
+      listen(handle, 'dblclick', event => { event.preventDefault(); stop(); place(state, 0, 0); });
+      listen(handle, 'keydown', event => {
+        if (!enabled(state)) return;
+        const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (directions[event.key]) {
+          event.preventDefault(); event.stopPropagation(); stop(); bringForward(state);
+          const [x, y] = directions[event.key];
+          const step = event.shiftKey ? 40 : 10;
+          move(state, state.x + x * step, state.y + y * step);
+        } else if (['Home', 'Escape', 'Enter', ' '].includes(event.key)) {
+          event.preventDefault(); event.stopPropagation();
+          if (event.key === 'Escape' && dragging?.state === state) stop(true);
+          else { stop(); place(state, 0, 0); }
+        }
+      });
+    });
+
+    listen(launcher, 'click', () => {
+      const reopening = currentWindows().filter(state => state.closed);
+      reopening.forEach(state => setClosed(state, false, false));
+      reopening[0]?.handle.focus({ preventScroll: true });
+    });
+    icons.forEach(item => {
+    listen(item.launcher, 'pointerenter', event => {
+      if (event.pointerType === 'touch' || reduced.matches || !finePointer.matches) return;
+      item.pointerBounds = item.launcher.getBoundingClientRect();
+    });
+    listen(item.launcher, 'pointermove', event => {
+      const box = item.pointerBounds;
+      if (!box || event.pointerType === 'touch' || reduced.matches || !finePointer.matches) return;
+      item.aimX = limit((event.clientX - box.left) / box.width * 2 - 1, -1, 1);
+      item.aimY = limit((event.clientY - box.top) / box.height * 2 - 1, -1, 1);
+      scheduleMotion();
+    });
+    listen(item.launcher, 'pointerleave', () => {
+      item.pointerBounds = null; item.aimX = item.aimY = 0; scheduleMotion();
+    });
+
   });
 
   const observer = new MutationObserver(sync);
