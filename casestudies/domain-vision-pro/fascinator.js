@@ -15,6 +15,8 @@
   const environment = root.querySelector('.vision-environment');
   const articles = [...root.querySelectorAll('.feature-article')];
   const mediaWindows = [...root.querySelectorAll('.vp-window')];
+  const searchToolbar = root.querySelector('.search-toolbar');
+  const searchButtons = [...(searchToolbar?.querySelectorAll('button') ?? [])];
   const links = [...root.querySelectorAll('.feature-nav a')];
   const mediaHost = root.querySelector('.feature-media');
   const mediaHomes = mediaWindows.map(element => ({ element, parent: element.parentElement, next: element.nextSibling }));
@@ -91,13 +93,22 @@
   };
 
   const sizeFeatureMedia = () => {
-    // Reserve the copy, both sets of window controls, tilt and separation in the
-    // actual story area. A screen-size-only cap misses Safari's shorter viewport.
+    root.style.setProperty('--feature-space-height', `${featureStory.clientHeight}px`);
     const phone = matchMedia('(max-width: 47.99rem)').matches;
+    if (!phone) return false;
     mediaWindows.forEach(element => {
-      const copyHeight = Math.max(...element.dataset.features.split(' ').map(Number)
-        .map(index => articles[index].querySelector('.feature-copy').offsetHeight));
-      element.style.setProperty('--media-height-limit', `${Math.max(0, featureStory.clientHeight - copyHeight - (element.dataset.features.includes('1') || element.dataset.features.includes('2') ? 136 : 112))}px`);
+      const features = element.dataset.features.split(' ').map(Number);
+      const copyHeight = Math.max(...features.map(index => articles[index].querySelector('.feature-copy').offsetHeight));
+      const toolbarClearance = element.contains(searchToolbar) ? searchToolbar.offsetHeight + 8 : 0;
+      const paired = features.includes(1) || features.includes(2);
+      // Tall paired windows tilt further upward than the wide screenshots.
+      const top = copyHeight + (paired ? 64 : 44) + toolbarClearance;
+      const bottom = featureStory.clientHeight - 44;
+      const stagger = paired ? Math.min(44, Math.max(20, (bottom - top) * .12)) : 0;
+      const offset = element.dataset.asset === 'feature2b' ? stagger / 2 : -stagger / 2;
+      // The launcher sits behind the windows, so it takes up no layout space.
+      element.style.setProperty('--media-center', `${(top + bottom) / 2 + offset}px`);
+      element.style.setProperty('--media-height-limit', `${Math.max(0, bottom - top - stagger)}px`);
     });
     return phone;
   };
@@ -107,10 +118,27 @@
       const copy = article.querySelector('.feature-copy');
       const assets = mediaWindows.filter(element => element.dataset.features.split(' ').map(Number).includes(index));
       if (phone) return assets.every(element =>
-        parseFloat(element.style.getPropertyValue('--media-height-limit')) >= 140 &&
+        // The toolbar is part of Search's available evidence envelope.
+        parseFloat(element.style.getPropertyValue('--media-height-limit')) +
+          (element.contains(searchToolbar) ? searchToolbar.offsetHeight + 8 : 0) >= 140 &&
         copy.offsetHeight + element.offsetHeight + 80 <= featureStory.clientHeight + 1);
       return Math.max(copy.offsetHeight, ...assets.map(element => element.offsetHeight + 44)) + 24 <= featureStory.clientHeight + 1;
     });
+  };
+  const fitSearchToolbar = () => {
+    if (!searchToolbar?.clientWidth) return;
+    for (const button of searchButtons) button.hidden = false;
+    const style = getComputedStyle(searchToolbar);
+    const width = parseFloat(style.width);
+    const gap = parseFloat(style.columnGap);
+    let used = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const firstOverflow = searchButtons.findIndex((button, index) => {
+      used += parseFloat(getComputedStyle(button).width) + (index === 0 ? 0 : gap);
+      return used > width + .1;
+    });
+    if (firstOverflow !== -1) {
+      for (const button of searchButtons.slice(firstOverflow)) button.hidden = true;
+    }
   };
 
   const paintFeature = (article, opacity, scale) => {
@@ -278,6 +306,7 @@
   };
   const schedule = () => { if (!frame && inRange) frame = requestAnimationFrame(render); };
   const measure = () => {
+    fitSearchToolbar();
     const navHeight = navigation?.getBoundingClientRect().height || 0;
     const navHeightValue = `${navHeight}px`;
     if (root.style.getPropertyValue('--vision-nav-height') !== navHeightValue) {
@@ -372,6 +401,7 @@
       });
     });
     resize.observe(document.body);
+    if (searchToolbar) resize.observe(searchToolbar.parentElement);
   }
   const cancelTabTransition = () => { if (tabTransition) { tabTransition = null; schedule(); } };
   listen(window, 'scroll', () => {
@@ -458,11 +488,13 @@
     root.style.removeProperty('--launcher-intro-scale');
     root.style.removeProperty('--feature-scroll-step');
     root.style.removeProperty('--feature-intro-opacity');
+    root.style.removeProperty('--feature-space-height');
     featuresEnabled = false;
     placeMedia(false);
     delete root.dataset.featureMode;
     delete root.dataset.featureReady;
     clearFeatures();
+    for (const button of searchButtons) button.hidden = false;
     if (stage.parentElement !== entry) entry.append(stage);
     stage.removeAttribute('style');
     environment?.style.removeProperty('opacity');

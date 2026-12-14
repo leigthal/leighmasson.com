@@ -62,7 +62,8 @@
       // Wide phone assets use an independent -50% translate to centre them.
       // Exclude that layout translation from the viewing-angle calculation.
       if (mobileAsset && ['feature1', 'feature4'].includes(state.target.dataset.asset)) dx -= state.target.offsetWidth / 2;
-      const centredAsset = state.media && !compactViewport.matches && root.classList.contains('is-features-ready');
+      const centredAsset = state.media && root.classList.contains('is-features-ready') &&
+        (mobileAsset || ['feature1', 'feature4'].includes(state.target.dataset.asset));
       dy += article.top + state.target.offsetTop + (centredAsset ? 0 : state.target.offsetHeight / 2) - (scene.top + scene.height / 2);
     }
     const rx = spatialEnabled ? limit(Math.atan2(dy, perspective.depth) * degrees, -perspective.pitch, perspective.pitch) : 0;
