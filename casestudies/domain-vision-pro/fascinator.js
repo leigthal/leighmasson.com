@@ -29,6 +29,7 @@
   let featuresEnabled = false;
   let inRange = true;
   let frame = 0;
+  let measureFrame = 0;
   let activeFeature = -1;
   let tabTransition = null;
   let automatic = null;
@@ -148,6 +149,9 @@
       let progress = raw;
       let launcherProgress = raw >= 1 ? 1 : 0;
       sceneWindows = raw >= 1 ? 1 : 0;
+      // Leaving above the entry always rearms it, even during a timed reverse.
+      // Otherwise a quick return can inherit an unfinished reverse handoff.
+      if (offset <= 0) automatic = null;
       if (!automatic && raw >= timing.commitAt) {
         automatic = { from: Math.min(raw, .99), started: timestamp,
           anchor: raw >= 1 ? geometry.distance * timing.commitAt : offset,
@@ -229,7 +233,10 @@
   const schedule = () => { if (!frame && inRange) frame = requestAnimationFrame(render); };
   const measure = () => {
     const navHeight = navigation?.getBoundingClientRect().height || 0;
-    root.style.setProperty('--vision-nav-height', `${navHeight}px`);
+    const navHeightValue = `${navHeight}px`;
+    if (root.style.getPropertyValue('--vision-nav-height') !== navHeightValue) {
+      root.style.setProperty('--vision-nav-height', navHeightValue);
+    }
     const height = stage.getBoundingClientRect().height;
     const distance = Math.max(1, entry.offsetHeight - height);
     if (automatic) automatic.anchor *= distance / geometry.distance;
@@ -300,7 +307,14 @@
   }
   let resize;
   if ('ResizeObserver' in window) {
-    resize = new ResizeObserver(measure);
+    // Defer geometry writes out of ResizeObserver's delivery cycle. WebKit can
+    // otherwise invalidate the pinned scene again while it is being painted.
+    resize = new ResizeObserver(() => {
+      if (!measureFrame) measureFrame = requestAnimationFrame(() => {
+        measureFrame = 0;
+        measure();
+      });
+    });
     resize.observe(document.body);
   }
   const cancelTabTransition = () => { if (tabTransition) { tabTransition = null; schedule(); } };
@@ -361,6 +375,7 @@
     visibility?.disconnect();
     resize?.disconnect();
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(measureFrame);
     tabTransition = null;
     root.classList.remove('is-vision-ready');
     root.classList.remove('is-vision-entered');

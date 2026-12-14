@@ -6,7 +6,8 @@
   position: relative;
   isolation: isolate;
   overflow-anchor: none;
-  overflow: clip;
+  /* Fixed scene layers must not inherit a scrolling ancestor's clip in Safari. */
+  overflow: visible;
   padding: 0;
   background: var(--cream);
 }
@@ -23,12 +24,16 @@
   position: sticky;
   top: var(--vision-nav-height);
   height: var(--vision-height);
-  margin-bottom: calc(-1 * var(--vision-height));
-  z-index: -1;
+  margin-bottom: 0;
+  z-index: 0;
   pointer-events: none;
   background: #536254;
 }
-.cs-layout .vision-showcase .vision-backdrop picture { display: contents; }
+.cs-layout .vision-showcase .vision-backdrop picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
 .cs-layout .vision-showcase .vision-backdrop img {
   width: 100%;
   height: 100%;
@@ -46,12 +51,13 @@
   inset: 0;
   opacity: 0;
 }
-.cs-layout .vision-showcase .vision-entry { position: relative; }
+.cs-layout .vision-showcase .vision-entry { position: relative; z-index: 1; margin-top: calc(-1 * var(--vision-height)); }
 .cs-layout .vision-showcase .vision-entry-stage {
   position: relative;
   height: min(52rem, var(--vision-height));
   min-height: 30rem;
-  overflow: clip;
+  /* Clip the zoom inside its viewport, rather than around all fixed scene layers. */
+  overflow: hidden;
 }
 .cs-layout .vision-showcase .vision-title {
   position: relative;
@@ -71,7 +77,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transform: translate3d(0, 16%, 0) scale(.8);
+  transform: translateY(16%) scale(.8);
   transform-origin: 50% 53%;
 }
 .cs-layout .vision-showcase .vision-headset[hidden] { display: none; }
@@ -114,9 +120,8 @@
   min-height: 0;
 }
 .cs-layout .vision-showcase.is-vision-ready .vision-headset {
-  transform: translate3d(0, var(--headset-y, 90svh), 0) scale(var(--headset-scale, .9));
+  transform: translateY(var(--headset-y, 90svh)) scale(var(--headset-scale, .9));
   opacity: var(--headset-opacity, 1);
-  will-change: transform, opacity;
 }
 .cs-layout .vision-showcase.is-vision-ready .vision-title { opacity: var(--title-opacity, 1); }
 .cs-layout .vision-showcase.is-vision-ready .vision-scroll-cue {
@@ -124,7 +129,7 @@
   opacity: var(--cue-opacity, 1);
 }
 
-.cs-layout .vision-showcase .vision-features { position: relative; padding-block: 1.5rem 2rem; }
+.cs-layout .vision-showcase .vision-features { position: relative; z-index: 2; padding-block: 1.5rem 2rem; }
 .cs-layout .vision-showcase .vision-feature-nav {
   position: sticky;
   top: auto;
@@ -221,7 +226,6 @@
   opacity: calc(var(--feature-opacity, 0) * var(--window-open, 1));
   transform: perspective(var(--window-depth, 1400px)) rotateX(var(--window-rx, 0deg)) rotateY(var(--window-ry, 0deg)) rotateZ(var(--window-rz, 0deg)) scale(var(--feature-scale, .78));
   transform-origin: 50% 50%;
-  will-change: transform, opacity;
 }
 .cs-layout .vision-showcase.is-features-ready .feature-article.is-feature-current { pointer-events: none; }
 .cs-layout .vision-showcase.is-features-ready .feature-article.is-feature-current > .has-window-handle:not([inert]) { pointer-events: auto; }
@@ -239,13 +243,8 @@
 }
 .cs-layout .vision-showcase .image-attribution a { color: inherit; }
 
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .cs-layout .vision-showcase .vision-feature-nav {
-    background: rgb(249 251 247 / 84%);
-    -webkit-backdrop-filter: blur(24px) saturate(125%);
-    backdrop-filter: blur(24px) saturate(125%);
-  }
-}
+/* The navigation uses its translucent fill without a backdrop-filter surface.
+   This keeps its labels stable while Safari repaints the moving scene behind it. */
 @media (max-width: 47.99rem) {
   .cs-layout .vision-showcase { --vision-nav-height: 4rem; }
   .cs-layout .vision-showcase .vision-title { padding-top: 4rem; }
@@ -277,6 +276,7 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-layout .vision-showcase .vision-backdrop { position: absolute; inset: 0 0 auto; height: 34rem; margin-bottom: 0; }
   .cs-layout .vision-showcase .vision-entry-stage { height: 34rem; }
+  .cs-layout .vision-showcase .vision-entry { margin-top: 0; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .cs-layout .vision-showcase .vision-feature-nav { background: #f9fbf7; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -284,14 +284,8 @@
 
 /* Keep both layers in the same viewport throughout forward and reverse playback.
    Their document spacers remain intact, so scrolling never relocates live windows. */
-.cs-layout .vision-showcase.is-vision-ready.is-scene-pinned .vision-entry-stage {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: var(--vision-nav-height);
-  width: 100%;
-  pointer-events: none;
-}
+/* Keep the headset natively sticky. Its visible animation stays within the
+   entry runway, so no sticky/fixed handoff or oversized moving clip is needed. */
 .cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
   position: fixed;
   top: var(--vision-nav-height);
