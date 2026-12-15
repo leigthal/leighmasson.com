@@ -375,7 +375,7 @@
   position: absolute; top: 50%; left: 0; width: 46%;
   translate: var(--window-x, 0px) calc(-50% + var(--window-y, 0px));
   scale: var(--window-scale, 1);
-  opacity: calc(var(--media-opacity, 0) * var(--window-open, 1) + var(--media-presence, 0) * var(--window-closed-opacity, 0));
+  opacity: calc(var(--media-opacity, 0) * var(--window-open, 1));
   visibility: var(--media-visibility, hidden);
   transform: perspective(var(--window-depth, 1400px)) rotateX(var(--window-rx, 0deg)) rotateY(var(--window-ry, 0deg)) rotateZ(var(--window-rz, 0deg)) scale(var(--media-scale, .78));
   transform-origin: center; z-index: 0; pointer-events: auto;
@@ -385,7 +385,7 @@
 .cs-layout .vision-showcase.is-features-ready .vp-window.window-front.is-media-active { z-index: 4; }
 .cs-layout .vision-showcase.is-features-ready .vp-window.is-window-closed,
 .cs-layout .vision-showcase.is-features-ready .vp-window.is-window-closed.window-front {
-  visibility: var(--media-visibility, hidden); z-index: -1; pointer-events: none;
+  visibility: hidden; z-index: -1; pointer-events: none;
 }
 .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] { width: 100%; }
 .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: 54%; }
@@ -559,12 +559,9 @@
   .cs-layout .vision-showcase .feature-static-media { width: 100%; flex: 0 0 auto; gap: .75rem; }
 }
 
-/* Follow the closed window vertically while staying centered behind the story. */
+/* Keep the launcher centered in the visible feature scene. */
 .cs-layout .vision-showcase .window-launcher {
   top: calc(var(--vision-nav-height) + var(--vision-feature-height) / 2);
-}
-.cs-layout .vision-showcase .window-launcher.is-restore-needed {
-  top: var(--restore-top);
 }
 .cs-layout .vision-showcase .feature-copy h3 { overflow-wrap: anywhere; }
 

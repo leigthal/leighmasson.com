@@ -29,7 +29,7 @@
 
   // Percentages refer to headset progress; scrolling hands off to a timer at commitAt.
   const timing = { riseEnd: .36, holdEnd: .5, finalScale: 5.2, startScale: .9, environmentStart: .64, commitAt: .32, iconStart: .8, automaticDuration: 1800, reverseCommitAt: .8, reverseDuration: 1400 };
-  const featureTiming = { firstEntrance: .28, overlap: .22, transition: .34, startScale: .78, exitScale: .78, tabDuration: 500, introDelay: 180, introDuration: 550 };
+  const featureTiming = { boundaryLead: .05, exitRange: .22, startScale: .78, duration: 500, introDelay: 180, introDuration: 550 };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   let mediaReady = false;
@@ -41,7 +41,7 @@
   let frame = 0;
   let measureFrame = 0;
   let activeFeature = -1;
-  let tabTransition = null;
+  let featureTransition = null;
   let automatic = null;
   let sceneWindows = 0;
   let geometry = { top: 0, distance: 1, height: 1, navHeight: 72, featureTop: 0, featureStep: 1 };
@@ -86,7 +86,7 @@
       article.removeAttribute('aria-hidden');
     });
     mediaWindows.forEach(window => {
-      ['--media-opacity', '--media-presence', '--media-scale', '--media-visibility'].forEach(name => window.style.removeProperty(name));
+      ['--media-opacity', '--media-scale', '--media-visibility'].forEach(name => window.style.removeProperty(name));
       window.classList.remove('is-media-present', 'is-media-active');
     });
     activeFeature = -1;
@@ -149,19 +149,13 @@
 
   const renderMedia = () => {
     const weights = articles.map(article => parseFloat(article.style.getPropertyValue('--feature-opacity')) || 0);
-    const scenePresence = clamp(weights.reduce((sum, weight) => sum + weight, 0));
     mediaWindows.forEach(window => {
       const features = window.dataset.features.split(' ').map(Number);
       const seen = clamp(weights.slice(features[0]).reduce((sum, weight) => sum + weight, 0));
       const active = clamp(features.reduce((sum, index) => sum + weights[index], 0));
       const opacity = .08 * seen + .92 * active;
-      const closed = window.getAttribute('aria-hidden') === 'true';
-      // A closed window stays faintly in the workspace after returning to the
-      // previous feature, but still leaves with the complete feature scene.
-      const presence = closed ? scenePresence : seen;
-      const visible = opacity > .001 || (closed && presence > .001);
+      const visible = opacity > .001;
       window.style.setProperty('--media-opacity', opacity.toFixed(4));
-      window.style.setProperty('--media-presence', presence.toFixed(4));
       window.style.setProperty('--media-scale', (.78 + .12 * seen + .1 * active).toFixed(4));
       window.style.setProperty('--media-visibility', visible ? 'visible' : 'hidden');
       window.classList.toggle('is-media-present', visible);
@@ -174,43 +168,40 @@
     ? Math.max(1, (geometry.featureTop + geometry.featureStep * articles.length - featureStart()) / articles.length)
     : geometry.featureStep;
 
-  const renderFeatures = () => {
+  const renderFeatures = timestamp => {
     const position = Math.max(0, Math.min(articles.length,
       (window.scrollY + geometry.navHeight - featureStart()) / featureStep()));
-    let current = 0;
-    let strongest = -1;
-    articles.forEach((article, index) => {
-      const entrance = index === 0
-        ? sceneWindows
-        : smooth((position - index + featureTiming.overlap) / featureTiming.transition);
-      const exitStart = index + 1 - featureTiming.overlap;
-      const exitDuration = index === articles.length - 1 ? featureTiming.overlap : featureTiming.transition;
-      const exit = smooth((position - exitStart) / exitDuration);
-      const opacity = entrance * (1 - exit);
-      const scale = featureTiming.startScale + (1 - featureTiming.startScale) * entrance + (featureTiming.exitScale - 1) * exit;
-      paintFeature(article, opacity, scale);
-      if (opacity > strongest) { strongest = opacity; current = index; }
-    });
-    // Keep the final tab selected once the scene has finished fading away.
-    setActiveFeature(position >= articles.length ? articles.length - 1 : current);
-  };
-
-  const renderTabTransition = timestamp => {
-    const transition = tabTransition;
-    const progress = clamp((timestamp - transition.started) / featureTiming.tabDuration);
-    const eased = smooth(progress);
-    transition.from.forEach((state, index) => {
-      const opening = index === transition.target;
-      const opacity = state.opacity + ((opening ? 1 : 0) - state.opacity) * eased;
-      const scale = state.scale + ((opening ? 1 : featureTiming.exitScale) - state.scale) * eased;
-      paintFeature(articles[index], opacity, scale);
-    });
-    setActiveFeature(transition.target);
-    if (progress < 1) schedule();
-    else {
-      tabTransition = null;
-      renderFeatures();
+    const target = Math.min(articles.length - 1, Math.floor(position + featureTiming.boundaryLead));
+    if (target !== activeFeature) {
+      // Retarget from the frame already on screen if scrolling reverses mid-fade.
+      if (activeFeature !== -1) {
+        featureTransition = {
+          started: timestamp,
+          from: articles.map(article => ({
+            opacity: parseFloat(article.style.getPropertyValue('--feature-opacity')) || 0,
+            scale: parseFloat(article.style.getPropertyValue('--feature-scale')) || featureTiming.startScale,
+          })),
+        };
+      }
+      setActiveFeature(target);
     }
+    // Keep the existing entrance and scene-exit fades separate from tab changes.
+    const exit = smooth((position - articles.length + featureTiming.exitRange) / featureTiming.exitRange);
+    if (exit >= 1) featureTransition = null;
+    const transition = featureTransition;
+    const progress = transition ? clamp((timestamp - transition.started) / featureTiming.duration) : 1;
+    const eased = smooth(progress);
+    const presence = sceneWindows * (1 - exit);
+    articles.forEach((article, index) => {
+      const opacity = index === target ? presence : 0;
+      const scale = featureTiming.startScale + (1 - featureTiming.startScale) * opacity;
+      const from = transition?.from[index];
+      paintFeature(article,
+        from ? from.opacity + (opacity - from.opacity) * eased : opacity,
+        from ? from.scale + (scale - from.scale) * eased : scale);
+    });
+    if (progress < 1) schedule();
+    else featureTransition = null;
   };
 
   const render = timestamp => {
@@ -298,11 +289,11 @@
       stage.style.setProperty('--cue-opacity', (1 - smooth(progress / .16)).toFixed(4));
     }
     if (featuresEnabled && sceneWindows <= .001) {
+      featureTransition = null;
       articles.forEach(article => paintFeature(article, 0, featureTiming.startScale));
       setActiveFeature(0);
     }
-    else if (featuresEnabled && tabTransition) renderTabTransition(timestamp);
-    else if (featuresEnabled) renderFeatures();
+    else if (featuresEnabled) renderFeatures(timestamp);
     else markFeatureByPosition();
     if (featuresEnabled) renderMedia();
   };
@@ -329,7 +320,7 @@
     schedule();
   };
   const configure = () => {
-    tabTransition = null;
+    featureTransition = null;
     const visionEnabled = mediaReady && !reduced.matches;
     // The timed entrance can outlast the entry's scroll runway. Keep its image
     // inside the background's full-scene sticky viewport, so a fast scroll
@@ -368,14 +359,12 @@
       anchor: geometry.distance * timing.commitAt, mode: 'forward', done: true, skipped: true };
     if (automatic) { automatic.done = true; automatic.skipped = true; automatic.mode = 'forward'; delete automatic.reverseAuto; }
     const scrollTop = featureStart() - geometry.navHeight + (index + .45) * featureStep();
-    const from = articles.map(article => ({
-      opacity: Number.parseFloat(article.style.getPropertyValue('--feature-opacity')) || 0,
-      scale: Number.parseFloat(article.style.getPropertyValue('--feature-scale')) || featureTiming.startScale,
-    }));
-    tabTransition = animate && !reduced.matches ? { target: index, from, started: performance.now(), scrollTop } : null;
-    // Align the scroll timeline, then animate directly between the currently visible and selected feature.
+    if (!animate) {
+      featureTransition = null;
+      setActiveFeature(index);
+    }
+    // Move to the selected scroll range. The same timed fade handles tabs and scrolling.
     window.scrollTo({ top: scrollTop, behavior: 'auto' });
-    if (tabTransition) tabTransition.scrollTop = window.scrollY;
     if (updateHash && window.location.hash !== links[index].hash) window.history.pushState(null, '', links[index].hash);
     inRange = true;
     schedule();
@@ -407,16 +396,7 @@
     resize.observe(featureStage);
     if (searchToolbar) resize.observe(searchToolbar.parentElement);
   }
-  const cancelTabTransition = () => { if (tabTransition) { tabTransition = null; schedule(); } };
-  listen(window, 'scroll', () => {
-    if (tabTransition && Math.abs(window.scrollY - tabTransition.scrollTop) > 2) tabTransition = null;
-    schedule();
-  }, { passive: true });
-  listen(window, 'wheel', cancelTabTransition, { passive: true });
-  listen(window, 'touchmove', cancelTabTransition, { passive: true });
-  listen(window, 'keydown', event => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancelTabTransition();
-  });
+  listen(window, 'scroll', schedule, { passive: true });
   let layoutWidth = document.documentElement.clientWidth;
   listen(window, 'resize', () => {
     const width = document.documentElement.clientWidth;
@@ -491,7 +471,7 @@
     resize?.disconnect();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(measureFrame);
-    tabTransition = null;
+    featureTransition = null;
     root.classList.remove('is-vision-ready');
     root.classList.remove('is-vision-entered');
     root.classList.remove('is-vision-launcher-ready');

@@ -61,6 +61,8 @@
 .cs-layout .introduction { padding-top: clamp(3.5rem, 6vw, 6rem); }
 .cs-layout .intro-copy { margin-inline: auto; }
 .cs-layout .project-meta { display: flex; flex-wrap: wrap; gap: 2.5rem 5rem; margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
+.cs-layout .introduction-meta-only { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.cs-layout .introduction-meta-only .project-meta { margin-top: 0; padding-top: 0; border-top: 0; }
 .cs-layout .meta-group { flex: 1 1 22rem; min-width: 0; }
 .cs-layout .meta-group h2 { font-size: 1rem; letter-spacing: 0; }
 .cs-layout .tools-list, .cs-layout .skills-list { display: flex; flex-wrap: wrap; gap: .65rem 1.5rem; padding: 0; list-style: none; margin-top: 1.25rem; font-size: .9375rem; }
@@ -379,11 +381,13 @@
 .cs-layout .discovery-arch-left::before { right: calc((100vw - min(88vw, 1170px)) / -2 + 4vw); border-radius: 0 60rem 60rem 0; }
 .cs-layout .discovery-heading { max-width: 55rem; }
 .cs-layout .discovery-heading span { display: block; }
+.cs-layout .discovery-overview { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .cs-layout .discovery-layout { display: flex; align-items: stretch; gap: clamp(3rem, 6vw, 6rem); }
 .cs-layout .discovery-visual { flex: 1.1 1 50%; min-width: 0; }
 .cs-layout .discovery-stage { position: sticky; top: max(6rem, calc(50svh - 16rem)); }
 .cs-layout .discovery-stage img { width: 100%; max-width: 32rem; margin-inline: auto; }
 .cs-layout .discovery-story { flex: 1 1 50%; min-width: 0; padding-top: 2rem; }
+.cs-layout .discovery-with-overview .discovery-story { padding-top: 0; }
 .cs-layout .discovery-intro { padding-bottom: 3rem; font-size: 1.25rem; line-height: 1.6; }
 .cs-layout .discovery-chapter { padding-block: 3rem; }
 .cs-layout .discovery-chapter:first-child { border-top: 0; }

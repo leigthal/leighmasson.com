@@ -144,12 +144,6 @@
   const syncLauncher = () => {
     const host = featureStage;
     if (launcher.parentElement !== host) host.prepend(launcher);
-    const closed = currentWindows().find(state => state.closed);
-    launcher.classList.toggle('is-restore-needed', Boolean(closed));
-    if (closed) {
-      const bounds = closed.target.getBoundingClientRect();
-      launcher.style.setProperty('--restore-top', `${bounds.top + bounds.height / 2}px`);
-    }
     launcher.hidden = !icon.featureVisible || !icon.introComplete || icon.uiOpacity <= .001;
     launcher.style.opacity = `calc(${icon.uiOpacity.toFixed(4)} * var(--launcher-intro-opacity, 1))`;
     launcher.style.transform = 'scale(var(--launcher-intro-scale, 1))';
@@ -185,8 +179,7 @@
   const paintClosure = state => {
     const progress = state.progress;
     state.target.style.setProperty('--window-open', (1 - progress).toFixed(4));
-    state.target.style.setProperty('--window-closed-opacity', (.08 * progress).toFixed(4));
-    state.target.style.setProperty('--window-scale', (1 - .08 * progress).toFixed(4));
+    state.target.style.setProperty('--window-scale', (1 - .45 * progress).toFixed(4));
     state.target.classList.toggle('is-window-closed', state.closed && progress === 1);
   };
   const paintTilt = (item = icon) => {
@@ -331,7 +324,7 @@
         if (!foreground || current <= 0) { setClosed(state, true); return; }
         setClosed(state, true, { focus: false });
         const previous = current - 1;
-        featureWindows(previous).filter(item => item.closed)
+        featureWindows(previous).filter(item => item.closed && item !== state)
           .forEach(item => setClosed(item, false, { focus: false, force: true }));
         root.dispatchEvent(new CustomEvent('vision-feature-back', { detail: { index: previous } }));
         featureLinks[previous].focus({ preventScroll: true });
@@ -444,7 +437,7 @@
       state.reopen?.remove();
       state.controls.remove(); restoreAccessibility(state);
       state.target.classList.remove('has-window-handle', 'window-front', 'is-window-closed');
-      ['--window-x', '--window-y', '--window-open', '--window-closed-opacity', '--window-scale', '--window-depth', '--window-rx', '--window-ry', '--window-rz'].forEach(name => state.target.style.removeProperty(name));
+      ['--window-x', '--window-y', '--window-open', '--window-scale', '--window-depth', '--window-rx', '--window-ry', '--window-rz'].forEach(name => state.target.style.removeProperty(name));
     });
     if (featureNav) { featureNav.style.removeProperty('opacity'); featureNav.style.removeProperty('visibility'); featureNav.inert = false; }
     delete document.body.windowControlsCleanup;
