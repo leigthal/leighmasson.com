@@ -16,7 +16,6 @@
   const spatialPointer = window.matchMedia('(min-width: 48rem) and (hover: hover) and (pointer: fine)');
   const compactViewport = window.matchMedia('(max-width: 47.99rem)');
   const spatial = { depth: 1400, pitch: 6, yaw: 8, roll: 1.5 };
-  const mobileSpatial = { depth: 650, pitch: 16, yaw: 20, roll: 2.5 };
   const states = [];
   const launcher = document.createElement('button');
   launcher.type = 'button';
@@ -45,11 +44,14 @@
   const listen = (target, name, handler, options = {}) => target.addEventListener(name, handler, { ...options, signal: events.signal });
   const limit = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
-  const enabled = state => (state.article || state.media) && !root.classList.contains('is-features-ready') ? false : state.media ? state.target.classList.contains('is-media-present') : !state.article?.inert;
+  const isFeatureWindow = state => Boolean(state.article || state.media);
+  const enabled = state => {
+    if (isFeatureWindow(state) && (compactViewport.matches || !root.classList.contains('is-features-ready'))) return false;
+    return state.media ? state.target.classList.contains('is-media-present') : !state.article?.inert;
+  };
   const orient = state => {
-    const mobileAsset = compactViewport.matches && state.media;
-    const spatialEnabled = (spatialPointer.matches || mobileAsset) && !reduced.matches && (!(state.article || state.media) || root.classList.contains('is-features-ready'));
-    const perspective = mobileAsset ? mobileSpatial : spatial;
+    const spatialEnabled = spatialPointer.matches && !reduced.matches && (!isFeatureWindow(state) || root.classList.contains('is-features-ready'));
+    const perspective = spatial;
     const degrees = 180 / Math.PI;
     let dx = state.x;
     let dy = state.y;
@@ -59,16 +61,13 @@
       // Layout offsets exclude the window's animated scale and rotation.
       // Every feature window faces the same viewer at the scene's centre.
       dx += article.left + state.target.offsetLeft + state.target.offsetWidth / 2 - (scene.left + scene.width / 2);
-      // Wide phone assets use an independent -50% translate to centre them.
-      // Exclude that layout translation from the viewing-angle calculation.
-      if (mobileAsset && ['feature1', 'feature4'].includes(state.target.dataset.asset)) dx -= state.target.offsetWidth / 2;
       const centredAsset = state.media && root.classList.contains('is-features-ready') &&
-        (mobileAsset || ['feature1', 'feature4'].includes(state.target.dataset.asset));
+        ['feature1', 'feature4'].includes(state.target.dataset.asset);
       dy += article.top + state.target.offsetTop + (centredAsset ? 0 : state.target.offsetHeight / 2) - (scene.top + scene.height / 2);
     }
     const rx = spatialEnabled ? limit(Math.atan2(dy, perspective.depth) * degrees, -perspective.pitch, perspective.pitch) : 0;
     const ry = spatialEnabled ? limit(Math.atan2(-dx, perspective.depth) * degrees, -perspective.yaw, perspective.yaw) : 0;
-    const rz = spatialEnabled ? limit(-dx / (mobileAsset ? 180 : 300), -perspective.roll, perspective.roll) : 0;
+    const rz = spatialEnabled ? limit(-dx / 300, -perspective.roll, perspective.roll) : 0;
     state.target.style.setProperty('--window-depth', `${perspective.depth}px`);
     state.target.style.setProperty('--window-rx', `${rx.toFixed(3)}deg`);
     state.target.style.setProperty('--window-ry', `${ry.toFixed(3)}deg`);
@@ -144,7 +143,7 @@
   const syncLauncher = () => {
     const host = featureStage;
     if (launcher.parentElement !== host) host.prepend(launcher);
-    launcher.hidden = !icon.featureVisible || !icon.introComplete || icon.uiOpacity <= .001;
+    launcher.hidden = compactViewport.matches || !icon.featureVisible || !icon.introComplete || icon.uiOpacity <= .001;
     launcher.style.opacity = `calc(${icon.uiOpacity.toFixed(4)} * var(--launcher-intro-opacity, 1))`;
     launcher.style.transform = 'scale(var(--launcher-intro-scale, 1))';
     const label = 'Reset current Domain feature windows';
@@ -319,6 +318,7 @@
       target.classList.add('has-window-handle');
 
       listen(closeButton, 'click', () => {
+        if (!enabled(state) || state.closed) return;
         const current = currentFeatureIndex();
         const foreground = state.article ? !state.article.inert : state.media && target.classList.contains('is-media-active');
         if (!foreground || current <= 0) { setClosed(state, true); return; }
@@ -421,7 +421,21 @@
   }));
   listen(finePointer, 'change', resetTilt);
   listen(spatialPointer, 'change', () => states.forEach(orient));
-  listen(compactViewport, 'change', () => states.forEach(orient));
+  listen(compactViewport, 'change', () => {
+    if (compactViewport.matches) {
+      stop();
+      states.filter(isFeatureWindow).forEach(state => {
+        place(state, 0, 0);
+        state.target.classList.remove('window-front');
+        if (state.closed) restoreAccessibility(state);
+        state.closed = false;
+        state.animation = null;
+        state.progress = 0;
+        paintClosure(state);
+      });
+    }
+    sync();
+  });
   listen(reduced, 'change', () => states.forEach(orient));
   listen(document, 'visibilitychange', () => {
     if (!document.hidden) return;

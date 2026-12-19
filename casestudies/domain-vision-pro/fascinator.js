@@ -14,6 +14,7 @@
   const room = root.querySelector('.vision-backdrop img');
   const environment = root.querySelector('.vision-environment');
   const articles = [...root.querySelectorAll('.feature-article')];
+  const featureCopies = articles.map(article => article.querySelector('.feature-copy'));
   const mediaWindows = [...root.querySelectorAll('.vp-window')];
   const searchToolbar = root.querySelector('.search-toolbar');
   const searchButtons = [...(searchToolbar?.querySelectorAll('button') ?? [])];
@@ -21,8 +22,10 @@
   const mediaHost = root.querySelector('.feature-media');
   const mediaHomes = mediaWindows.map(element => ({ element, parent: element.parentElement, next: element.nextSibling }));
   const placeMedia = enhanced => mediaHomes.forEach(({ element, parent, next }) => {
-    if (enhanced) mediaHost.append(element);
-    else parent.insertBefore(element, next?.parentElement === parent ? next : null);
+    if (enhanced && element.parentElement !== mediaHost) mediaHost.append(element);
+    else if (!enhanced && element.parentElement !== parent) {
+      parent.insertBefore(element, next?.parentElement === parent ? next : null);
+    }
   });
   const navigation = document.querySelector('.portfolio-nav');
   if (!entry || !backdrop || !stage || !headset || !room || !featureTrack || !featureStage || !featureStory || !articles.length) return;
@@ -31,6 +34,7 @@
   const timing = { riseEnd: .36, holdEnd: .5, finalScale: 5.2, startScale: .9, environmentStart: .64, commitAt: .32, iconStart: .8, automaticDuration: 1800, reverseCommitAt: .8, reverseDuration: 1400 };
   const featureTiming = { boundaryLead: .05, exitRange: .22, startScale: .78, duration: 500, introDelay: 180, introDuration: 550 };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const phoneViewport = window.matchMedia('(max-width: 47.99rem)');
   const events = new AbortController();
   let mediaReady = false;
   let environmentReady = false;
@@ -93,35 +97,47 @@
   };
 
   const sizeFeatureMedia = () => {
-    root.style.setProperty('--feature-space-height', `${featureStory.clientHeight}px`);
-    const phone = matchMedia('(max-width: 47.99rem)').matches;
-    if (!phone) return false;
-    mediaWindows.forEach(element => {
-      const features = element.dataset.features.split(' ').map(Number);
-      const copyHeight = Math.max(...features.map(index => articles[index].querySelector('.feature-copy').offsetHeight));
-      const toolbarClearance = element.contains(searchToolbar) ? searchToolbar.offsetHeight + 8 : 0;
-      const paired = features.includes(1) || features.includes(2);
-      // The taller evidence tilts further towards the copy controls.
-      const copyClearance = paired ? 54 : element.dataset.asset === 'feature4' ? 44 : 38;
-      const top = copyHeight + copyClearance + toolbarClearance;
-      const bottom = featureStory.clientHeight - 44;
-      const stagger = paired ? Math.min(44, Math.max(20, (bottom - top) * .12)) : 0;
-      const offset = element.dataset.asset === 'feature2b' ? stagger / 2 : -stagger / 2;
-      // The launcher sits behind the windows, so it takes up no layout space.
-      element.style.setProperty('--media-center', `${(top + bottom) / 2 + offset}px`);
-      element.style.setProperty('--media-height-limit', `${Math.max(0, bottom - top - stagger)}px`);
-    });
-    return phone;
+    const storyHeight = featureStory.clientHeight;
+    root.style.setProperty('--feature-space-height', `${storyHeight}px`);
+    if (!phoneViewport.matches) return true;
+
+    const gap = 8;
+    let fits = true;
+    // Compare and Floor plans share the same listing and its resting position.
+    for (const group of [[0], [1, 2], [3]]) {
+      const copies = group.map(index => featureCopies[index]);
+      const assets = mediaWindows.filter(element =>
+        element.dataset.features.split(' ').map(Number).some(index => group.includes(index)));
+      const copyHeight = Math.max(...copies.map(copy => copy.offsetHeight));
+      const toolbarHeight = group.includes(0) ? searchToolbar.offsetHeight + 4 : 0;
+      // Side windows need room for their projected corners inside the margins.
+      const tiltGutter = group.includes(1) ? Math.ceil(Math.min(12, Math.max(6, window.innerWidth * .015))) : 0;
+      const available = Math.max(0, storyHeight - copyHeight - gap - toolbarHeight - 2 * tiltGutter);
+
+      for (const asset of assets) {
+        asset.style.setProperty('--media-height-limit', `${available}px`);
+      }
+      const mediaHeight = Math.max(...assets.map(asset => asset.offsetHeight));
+      const combinedHeight = toolbarHeight + mediaHeight + gap + copyHeight + 2 * tiltGutter;
+      const mediaBottom = Math.max(0, (storyHeight - combinedHeight) / 2) + toolbarHeight + tiltGutter + mediaHeight;
+      for (const asset of assets) {
+        asset.style.setProperty('--media-top', `${mediaBottom - asset.offsetHeight}px`);
+      }
+      for (const copy of copies) {
+        copy.style.setProperty('--copy-top', `${mediaBottom + gap + tiltGutter}px`);
+      }
+      // Keep full-width Search and readable text within the pinned viewport.
+      fits &&= combinedHeight <= storyHeight + 1 && mediaHeight >= 84 &&
+        assets.every(asset => asset.offsetHeight >= 84);
+    }
+    return fits;
   };
   const featuresFit = () => {
-    const phone = sizeFeatureMedia();
+    const phoneFits = sizeFeatureMedia();
+    if (phoneViewport.matches) return phoneFits;
     return articles.every((article, index) => {
       const copy = article.querySelector('.feature-copy');
       const assets = mediaWindows.filter(element => element.dataset.features.split(' ').map(Number).includes(index));
-      if (phone) return assets.every(element =>
-        // The size cap already reserves space for the copy, toolbar and handles.
-        parseFloat(element.style.getPropertyValue('--media-height-limit')) >=
-          (element.dataset.asset === 'feature1' ? 84 : 104));
       return Math.max(copy.offsetHeight, ...assets.map(element => element.offsetHeight + 44)) + 24 <= featureStory.clientHeight + 1;
     });
   };
@@ -153,7 +169,7 @@
       const features = window.dataset.features.split(' ').map(Number);
       const seen = clamp(weights.slice(features[0]).reduce((sum, weight) => sum + weight, 0));
       const active = clamp(features.reduce((sum, index) => sum + weights[index], 0));
-      const opacity = .08 * seen + .92 * active;
+      const opacity = phoneViewport.matches ? active : .08 * seen + .92 * active;
       const visible = opacity > .001;
       window.style.setProperty('--media-opacity', opacity.toFixed(4));
       window.style.setProperty('--media-scale', (.78 + .12 * seen + .1 * active).toFixed(4));
@@ -161,6 +177,19 @@
       window.classList.toggle('is-media-present', visible);
       window.classList.toggle('is-media-active', active > .5);
     });
+  };
+
+  const renderPhonePanel = () => {
+    const weights = articles.map(article => parseFloat(article.style.getPropertyValue('--feature-opacity')) || 0);
+    const presence = weights.reduce((sum, weight) => sum + weight, 0);
+    // The glass and tab bar stay together as the text changes. Interpolate
+    // the panel's top from the same weights used for the feature fade.
+    if (presence > .001) {
+      const top = featureCopies.reduce((sum, copy, index) =>
+        sum + (parseFloat(copy.style.getPropertyValue('--copy-top')) || 0) * weights[index], 0) / presence;
+      featureStage.style.setProperty('--phone-panel-top', `${top.toFixed(2)}px`);
+    }
+    featureStage.style.setProperty('--phone-panel-opacity', clamp(presence).toFixed(4));
   };
 
   const featureStart = () => automatic ? geometry.top + automatic.anchor : geometry.featureTop;
@@ -295,7 +324,10 @@
     }
     else if (featuresEnabled) renderFeatures(timestamp);
     else markFeatureByPosition();
-    if (featuresEnabled) renderMedia();
+    if (featuresEnabled) {
+      renderMedia();
+      if (phoneViewport.matches) renderPhonePanel();
+    }
   };
   const schedule = () => { if (!frame && inRange) frame = requestAnimationFrame(render); };
   const measure = () => {
@@ -342,9 +374,11 @@
     if (environment) environment.style.opacity = environmentReady && reduced.matches ? '1' : '0';
     stage.removeAttribute('style');
     // Measure the actual content before pinning; short viewports keep readable stacked content.
-    placeMedia(true);
-    root.classList.toggle('is-features-ready', featureMediaReady && !reduced.matches);
-    featuresEnabled = featureMediaReady && !reduced.matches && featuresFit();
+    const canEnhance = featureMediaReady && !reduced.matches;
+    // Keep images in their original figures until loading has finished.
+    placeMedia(canEnhance);
+    root.classList.toggle('is-features-ready', canEnhance);
+    featuresEnabled = canEnhance && featuresFit();
     root.classList.toggle('is-features-ready', featuresEnabled);
     root.dataset.featureMode = featuresEnabled ? 'workspace' : 'flow';
     root.dataset.featureReady = String(sceneSettled);
@@ -425,23 +459,25 @@
 
   const imageReady = image => new Promise((resolve, reject) => {
     let finished = false;
-    const finish = (complete, value) => { if (!finished) { finished = true; complete(value); } };
-    const loaded = () => {
-      if (finished || !image.complete || !image.naturalWidth) return;
-      const source = image.currentSrc || image.src;
-      if (!image.decode) { finish(resolve); return; }
-      image.decode().then(() => finish(resolve), () => {
-        // A responsive source switch cancels an in-flight decode. Keep listening
-        // for the final source rather than permanently failing the whole scene.
-        if (image.complete && image.naturalWidth) {
-          if ((image.currentSrc || image.src) === source) finish(resolve);
-          else loaded();
-        }
-      });
+    let checkTimer;
+    const finish = (complete, value) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(checkTimer);
+      complete(value);
     };
-    listen(image, 'load', loaded);
+    const check = () => {
+      clearTimeout(checkTimer);
+      if (finished || events.signal.aborted) return;
+      // A successful load with intrinsic dimensions can be painted. Safari
+      // can cancel or leave decode() pending during responsive image loading.
+      if (image.complete && image.naturalWidth) finish(resolve);
+      else if (image.complete && image.currentSrc) finish(reject, new Error('Image unavailable'));
+      else checkTimer = setTimeout(check, 100);
+    };
+    listen(image, 'load', check);
     listen(image, 'error', error => finish(reject, error));
-    loaded();
+    check();
   });
   const featureImages = mediaWindows.map(window => window.querySelector('img'));
   const images = [headset, room, ...featureImages, environment];
@@ -482,6 +518,8 @@
     root.style.removeProperty('--feature-scroll-step');
     root.style.removeProperty('--feature-intro-opacity');
     root.style.removeProperty('--feature-space-height');
+    featureStage.style.removeProperty('--phone-panel-top');
+    featureStage.style.removeProperty('--phone-panel-opacity');
     featuresEnabled = false;
     placeMedia(false);
     delete root.dataset.featureMode;

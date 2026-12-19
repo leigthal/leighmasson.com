@@ -457,18 +457,42 @@
   }
 }
 
-/* Phone evidence is sized from the measured space below its text, with
-   separate allowance for tilt, both control sets and the bottom dock. */
+.cs-layout .vision-showcase .phone-feature-panel { display: none; }
+
+/* Phones compose the evidence above the description and its overlapping tab bar. */
 @media (max-width: 47.99rem) {
   @supports (height: 100dvh) {
     .cs-layout .vision-showcase {
       --vision-feature-height: calc(100dvh - var(--vision-nav-height));
     }
   }
+  .cs-layout .vision-showcase .vision-features,
+  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
+    width: calc(100% - 32px); max-width: none;
+    margin-inline: auto;
+  }
+  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned .vision-feature-stage {
+    left: 16px; right: 16px;
+  }
+  .cs-layout .vision-showcase .window-controls,
+  .cs-layout .vision-showcase .window-launcher,
+  .cs-layout .vision-showcase .feature-copy::before,
+  .cs-layout .vision-showcase .feature-copy::after { display: none; }
   .cs-layout .vision-showcase.is-features-ready .vision-feature-stage {
     gap: 8px;
     padding-block: 8px max(24px, env(safe-area-inset-bottom));
   }
+  .cs-layout .vision-showcase.is-features-ready .phone-feature-panel {
+    display: block;
+    position: absolute;
+    z-index: 0;
+    /* Let the separate tab bar straddle the lower edge of the glass. */
+    inset: calc(8px + var(--phone-panel-top, 100%)) 0 calc(max(24px, env(safe-area-inset-bottom)) + 24px);
+    opacity: var(--phone-panel-opacity, 0);
+    pointer-events: none;
+  }
+  .cs-layout .vision-showcase .phone-feature-panel::before,
+  .cs-layout .vision-showcase .phone-feature-panel::after { display: none; }
   /* Extend the beach to the dock as browser chrome retracts. Keep the
      backdrop's layout height stable so the entrance keeps its runway. */
   .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-backdrop > picture,
@@ -481,10 +505,16 @@
     padding-bottom: 4px;
   }
   .cs-layout .vision-showcase.is-features-ready .feature-article,
-  .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) { justify-content: flex-start; }
+  .cs-layout .vision-showcase.is-features-ready .feature-article:nth-child(even) {
+    padding-block: 0;
+    overflow: clip;
+  }
   .cs-layout .vision-showcase.is-features-ready .feature-article > .feature-copy {
-    flex: 0 0 auto; width: 100%;
-    padding: clamp(.75rem, calc(6svh - 1.6875rem), 1.25rem);
+    position: absolute; top: var(--phone-panel-top, var(--copy-top, 50%)); left: 0;
+    width: 100%;
+    padding: clamp(.75rem, 3.5vw, 1rem);
+    background: transparent; border-color: transparent; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -494,33 +524,56 @@
   .cs-layout .vision-showcase.is-features-ready .feature-copy p {
     line-height: clamp(1.225rem, 3svh, 1.3125rem);
   }
-  .cs-layout .vision-showcase.is-features-ready .feature-media { inset: 0 calc(-6% / .88); width: auto; height: 100%; }
+  .cs-layout .vision-showcase.is-features-ready .feature-media { inset: 0; width: 100%; height: 100%; }
   .cs-layout .vision-showcase.is-features-ready .vp-window {
-    top: var(--media-center, 65%); left: 0;
-    width: min(64%, calc(100% - 16px));
-    max-width: calc(var(--media-height-limit, 20rem) * .8165);
-    translate: var(--window-x, 0px) calc(-50% + var(--window-y, 0px));
+    top: var(--media-top, 0px); left: 0;
+    width: min(64vw, 100%);
+    max-width: calc(var(--media-height-limit, 100vh) * 1237 / 1515);
+    translate: none;
   }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2a"],
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
-    left: 24px;
+  .cs-layout .vision-showcase.is-features-ready .vp-window:is([data-asset="feature2a"], [data-asset="feature2b"], [data-asset="feature3a"]) {
+    --phone-tilt-inset: clamp(6px, 1.5vw, 12px);
+    left: var(--phone-tilt-inset);
+    transform: perspective(900px) rotateY(var(--phone-yaw, 7deg)) rotateZ(var(--phone-roll, 1deg)) scale(var(--media-scale, .78));
   }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] { left: auto; right: 24px; }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature2b"] {
+    --phone-yaw: -7deg; --phone-roll: -1deg;
+    left: auto; right: var(--phone-tilt-inset);
+  }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature3a"] {
-    width: min(49%, calc(100% - 16px)); max-width: calc(var(--media-height-limit, 20rem) * .6252);
+    width: min(64vw, 100%);
+    max-width: calc(var(--media-height-limit, 100vh) * 944 / 1510);
   }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"],
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] {
-    left: 50%; width: calc(100% - 2rem);
-    translate: calc(-50% + var(--window-x, 0px)) calc(-50% + var(--window-y, 0px));
+    left: 50%; translate: -50% 0;
   }
   .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature1"] {
-    max-width: calc(var(--media-height-limit, 20rem) * 2791 / 1158);
+    width: 100%; max-width: none;
   }
-  .cs-layout .vision-showcase.is-features-ready .search-toolbar { gap: 3px; }
-  .cs-layout .vision-showcase.is-features-ready .search-toolbar button { gap: .25em; font-size: clamp(9px, 2.5vw, 12px); }
-  .cs-layout .vision-showcase.is-features-ready .search-toolbar .toolbar-sidebar svg { width: 18px; height: 18px; }
-  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] { max-width: calc(var(--media-height-limit, 20rem) * 1.6395); }
+  .cs-layout .vision-showcase.is-features-ready .vp-window[data-asset="feature4"] {
+    width: min(64vw, 100%);
+    max-width: calc(var(--media-height-limit, 100vh) * 2492 / 1520);
+  }
+  .cs-layout .vision-showcase .search-toolbar {
+    --phone-toolbar-padding: clamp(3px, 1vw, 8px);
+    height: clamp(20px, 6.1vw, 40px);
+    bottom: calc(100% + 4px);
+    max-width: 100%;
+    padding: var(--phone-toolbar-padding);
+    gap: clamp(2px, .75vw, 6px);
+    box-shadow: 0 3px 9px rgb(10 17 24 / 24%), inset 0 1px 1px rgb(255 255 255 / 12%);
+  }
+  .cs-layout .vision-showcase .search-toolbar button {
+    min-height: 0; height: 100%;
+    padding: 0 .65em; gap: .4em; font-size: clamp(5px, 1.6vw, 10px);
+  }
+  .cs-layout .vision-showcase .search-toolbar .toolbar-sidebar svg {
+    width: 1.5em; height: 1.5em;
+  }
+  .cs-layout .vision-showcase .search-toolbar .toolbar-drawn {
+    padding-left: 1.15em; padding-right: 4.6em; border-radius: 4px;
+  }
 }
 
 /* Semantic HTML is also the short-viewport / no-JS alternative. Each feature
@@ -556,7 +609,27 @@
 .cs-layout .vision-showcase:not(.is-features-ready) .glass-window::before,
 .cs-layout .vision-showcase:not(.is-features-ready) .glass-window:not(.vp-window, .static-shared-listing)::after { display: none; }
 @media (max-width: 47.99rem) {
-  .cs-layout .vision-showcase .feature-static-media { width: 100%; flex: 0 0 auto; gap: .75rem; }
+  .cs-layout .vision-showcase .feature-static-media {
+    order: -1; width: 100%; flex: 0 0 auto; gap: 0;
+    align-items: flex-end; justify-content: center;
+  }
+  .cs-layout .vision-showcase #local-area .feature-static-media > figure,
+  .cs-layout .vision-showcase #property-comparison .feature-static-media > figure,
+  .cs-layout .vision-showcase #floor-plans .feature-static-media > figure {
+    flex: 0 0 min(64vw, 100%);
+  }
+  .cs-layout .vision-showcase #property-comparison .feature-static-media > figure + figure,
+  .cs-layout .vision-showcase #floor-plans .feature-static-media > [data-asset="feature3a"] {
+    margin-left: min(0px, calc(100% - 128vw)); margin-top: 0;
+  }
+  .cs-layout .vision-showcase #floor-plans .static-shared-listing { order: 1; }
+  .cs-layout .vision-showcase #floor-plans .feature-static-media > [data-asset="feature3a"] {
+    order: 0; flex: 0 0 min(64vw, 100%); margin-left: 0;
+  }
+  .cs-layout .vision-showcase #floor-plans .static-shared-listing {
+    margin-left: min(0px, calc(100% - 128vw));
+  }
+  .cs-layout .vision-showcase:not(.is-features-ready) .feature-article { gap: 16px; }
 }
 
 /* Keep the launcher centered in the visible feature scene. */
@@ -565,6 +638,11 @@
 }
 .cs-layout .vision-showcase .feature-copy h3 { overflow-wrap: anywhere; }
 
-/* The new toolbar belongs to the map's visual envelope. Reserve room for it
-   in the normal-flow fallback and below the copy controls on short phones. */
+/* The toolbar belongs to the map's visual envelope in the normal-flow fallback. */
 .cs-layout .vision-showcase:not(.is-features-ready) #property-search .feature-static-media { padding-top: 2.5rem; }
+
+@media (max-width: 47.99rem) {
+  .cs-layout .vision-showcase:not(.is-features-ready) #property-search .feature-static-media {
+    padding-top: calc(clamp(20px, 6.1vw, 40px) + 4px);
+  }
+}
