@@ -1,0 +1,47 @@
+/* Enhancement classes are attached only after the corresponding effect is ready. */
+/* One repeating layer nearly holds its screen position; the large icons stay in document flow. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (min-width: 48rem) and (min-height: 30rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cs-layout [data-fascinator="icon-field"] { view-timeline: --icon-field block; view-timeline-inset: 0; }
+    .cs-layout [data-fascinator="icon-field"] .field-grid {
+      animation: icon-field-parallax linear both;
+      animation-timeline: --icon-field;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes icon-field-parallax {
+  from { transform: translate3d(0,calc(-1 * var(--field-travel)),0) rotate(-8deg); }
+  to { transform: translate3d(0,var(--field-travel),0) rotate(-8deg); }
+}
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (min-width: 64rem) and (min-height: 30rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cs-layout [data-fascinator="rebrand-photo"] { view-timeline: --rebrand-photo block; view-timeline-inset: 0; }
+    .cs-layout [data-fascinator="rebrand-photo"] .rebrand-photo-layer {
+      inset-block: calc(-1 * var(--rebrand-travel));
+      animation: rebrand-photo-parallax linear both;
+      animation-timeline: --rebrand-photo;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes rebrand-photo-parallax {
+  from { transform: translate3d(0,calc(-1 * var(--rebrand-travel)),0); }
+  to { transform: translate3d(0,var(--rebrand-travel),0); }
+}
+@media (min-width: 65rem) and (min-height: 46.25rem) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cs-layout .principles.is-staged .principles-layout { display: flex; align-items: stretch; gap: 4rem; }
+  .cs-layout .principles.is-staged .principle-stage { display: block; flex: 1.25 1 57%; min-width: 0; }
+  .cs-layout .principles.is-staged .stage-inner { position: sticky; top: max(var(--nav-clearance),calc(50svh - 8.25rem)); }
+  .cs-layout .principles.is-staged .principle-story { flex: 1 1 43%; min-width: 0; }
+  .cs-layout .principles.is-staged .principle-chapter { min-height: 25rem; padding-block: 3rem; }
+  .cs-layout .principles.is-staged .principle-chapter:first-child { border-top: 0; }
+  .cs-layout .principles.is-staged .principle-chapter > .principle-figure { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
+  .cs-layout .principles.is-staged .chapter-copy { flex-basis: 100%; }
+  .cs-layout .principles.is-staged .stage-inner .principle-figure { width: 100%; }
+  .cs-layout .principles.is-staged .principle-number { opacity: .65; transition: opacity 250ms; }
+  .cs-layout .principles.is-staged .principle-chapter.is-active .principle-number { opacity: 1; color: var(--cream); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-layout *, .cs-layout *::before, .cs-layout *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
