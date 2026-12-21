@@ -478,6 +478,11 @@
   .cs-layout .vision-showcase .window-launcher,
   .cs-layout .vision-showcase .feature-copy::before,
   .cs-layout .vision-showcase .feature-copy::after { display: none; }
+  /* A shorter phone scroll runway, with no empty spacer before Results. */
+  .cs-layout .vision-showcase.is-features-ready .vision-features { padding-bottom: 0; }
+  .cs-layout .vision-showcase.is-features-ready .vision-feature-track {
+    height: calc(var(--vision-height) * 3.2);
+  }
   .cs-layout .vision-showcase.is-features-ready .vision-feature-stage {
     gap: 8px;
     padding-block: 8px max(24px, env(safe-area-inset-bottom));
@@ -493,15 +498,16 @@
   }
   .cs-layout .vision-showcase .phone-feature-panel::before,
   .cs-layout .vision-showcase .phone-feature-panel::after { display: none; }
-  /* Extend the beach to the dock as browser chrome retracts. Keep the
-     backdrop's layout height stable so the entrance keeps its runway. */
-  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-backdrop > picture,
-  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-backdrop::after {
-    bottom: auto;
+  /* Match the backdrop and window heights after the entrance, so both
+     release together when Results enters the viewport. The negative entry
+     margin cancels the backdrop's height without changing the scroll runway. */
+  .cs-layout .vision-showcase.is-vision-ready.is-features-ready.is-vision-entered .vision-backdrop {
     height: var(--vision-feature-height);
   }
-  .cs-layout .vision-showcase.is-features-ready.is-scene-pinned.is-vision-entered .vision-credit {
-    bottom: calc(var(--vision-height) - var(--vision-feature-height));
+  .cs-layout .vision-showcase.is-vision-ready.is-features-ready.is-vision-entered .vision-entry {
+    margin-top: calc(-1 * var(--vision-feature-height));
+  }
+  .cs-layout .vision-showcase.is-features-ready.is-vision-entered .vision-credit {
     padding-bottom: 4px;
   }
   .cs-layout .vision-showcase.is-features-ready .feature-article,

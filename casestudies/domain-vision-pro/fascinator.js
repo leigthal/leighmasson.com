@@ -48,7 +48,7 @@
   let featureTransition = null;
   let automatic = null;
   let sceneWindows = 0;
-  let geometry = { top: 0, distance: 1, height: 1, navHeight: 72, featureTop: 0, featureStep: 1 };
+  let geometry = { top: 0, distance: 1, height: 1, navHeight: 72, featureTop: 0, featureBottom: 0, featureStep: 1 };
 
   const clamp = value => Math.min(1, Math.max(0, value));
   const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
@@ -192,9 +192,11 @@
     featureStage.style.setProperty('--phone-panel-opacity', clamp(presence).toFixed(4));
   };
 
+  // On phones the last feature needs only half the scroll hold of the others.
+  const featureUnits = () => articles.length - (phoneViewport.matches ? .5 : 0);
   const featureStart = () => automatic ? geometry.top + automatic.anchor : geometry.featureTop;
   const featureStep = () => automatic
-    ? Math.max(1, (geometry.featureTop + geometry.featureStep * articles.length - featureStart()) / articles.length)
+    ? Math.max(1, (geometry.featureTop + geometry.featureStep * featureUnits() - featureStart()) / featureUnits())
     : geometry.featureStep;
 
   const renderFeatures = timestamp => {
@@ -214,11 +216,15 @@
       }
       setActiveFeature(target);
     }
-    // Keep the existing entrance and scene-exit fades separate from tab changes.
-    const exit = smooth((position - articles.length + featureTiming.exitRange) / featureTiming.exitRange);
+    // Release the complete final phone scene with the document. It stays
+    // visible until it has scrolled beyond the fixed portfolio header.
+    const exit = phoneViewport.matches
+      ? Number(window.scrollY + geometry.navHeight >= geometry.featureBottom - 1)
+      : smooth((position - articles.length + featureTiming.exitRange) / featureTiming.exitRange);
     if (exit >= 1) featureTransition = null;
     const transition = featureTransition;
-    const progress = transition ? clamp((timestamp - transition.started) / featureTiming.duration) : 1;
+    const transitionDuration = phoneViewport.matches ? 320 : featureTiming.duration;
+    const progress = transition ? clamp((timestamp - transition.started) / transitionDuration) : 1;
     const eased = smooth(progress);
     const presence = sceneWindows * (1 - exit);
     articles.forEach((article, index) => {
@@ -341,13 +347,15 @@
     const height = stage.getBoundingClientRect().height;
     const distance = Math.max(1, entry.offsetHeight - height);
     if (automatic) automatic.anchor *= distance / geometry.distance;
+    const track = featureTrack.getBoundingClientRect();
     geometry = {
       top: entry.getBoundingClientRect().top + window.scrollY,
       distance,
       height,
       navHeight,
-      featureTop: featureTrack.getBoundingClientRect().top + window.scrollY,
-      featureStep: Math.max(1, (featureTrack.offsetHeight - featureStage.offsetHeight) / articles.length),
+      featureTop: track.top + window.scrollY,
+      featureBottom: track.bottom + window.scrollY,
+      featureStep: Math.max(1, (featureTrack.offsetHeight - featureStage.offsetHeight) / featureUnits()),
     };
     schedule();
   };
@@ -392,7 +400,8 @@
     if (!automatic) automatic = { from: timing.commitAt, started: performance.now(),
       anchor: geometry.distance * timing.commitAt, mode: 'forward', done: true, skipped: true };
     if (automatic) { automatic.done = true; automatic.skipped = true; automatic.mode = 'forward'; delete automatic.reverseAuto; }
-    const scrollTop = featureStart() - geometry.navHeight + (index + .45) * featureStep();
+    const hold = phoneViewport.matches && index === articles.length - 1 ? .2 : .45;
+    const scrollTop = featureStart() - geometry.navHeight + (index + hold) * featureStep();
     if (!animate) {
       featureTransition = null;
       setActiveFeature(index);

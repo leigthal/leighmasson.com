@@ -159,7 +159,10 @@
     const fadeDistance = pinned ? step * .22 : 120;
     const fadeEnd = pinned ? navHeight + featureStage.offsetHeight : navHeight + 80;
     icon.uiOpacity = smooth((trackBox.bottom - fadeEnd) / fadeDistance);
-    if (reduced.matches) icon.uiOpacity = trackBox.bottom > fadeEnd ? 1 : 0;
+    if (pinned && compactViewport.matches) {
+      // The phone dock scrolls away with the final window at full opacity.
+      icon.uiOpacity = trackBox.bottom > navHeight + 1 ? 1 : 0;
+    } else if (reduced.matches) icon.uiOpacity = trackBox.bottom > fadeEnd ? 1 : 0;
     if (featureNav && !pinned) {
       featureNav.style.removeProperty('opacity');
       featureNav.style.removeProperty('visibility');
