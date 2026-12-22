@@ -39,9 +39,7 @@
 #weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="flinto"]:focus-visible) [data-description="flinto"] { visibility: visible; opacity: 1; }
 #weapons-of-choice .container:has([data-tool="photoshop"]:hover) [data-description="photoshop"],
 #weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="photoshop"]:focus-visible) [data-description="photoshop"] { visibility: visible; opacity: 1; }
-#weapons-of-choice .container:has([data-tool="xd"]:hover) [data-description="xd"],
-#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="xd"]:focus-visible) [data-description="xd"] { visibility: visible; opacity: 1; }
-#weapons-of-choice .container:has([data-tool="aftereffects"]:hover) [data-description="aftereffects"],
-#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="aftereffects"]:focus-visible) [data-description="aftereffects"] { visibility: visible; opacity: 1; }
 #weapons-of-choice .container:has([data-tool="finalcut"]:hover) [data-description="finalcut"],
 #weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="finalcut"]:focus-visible) [data-description="finalcut"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="illustrator"]:hover) [data-description="illustrator"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="illustrator"]:focus-visible) [data-description="illustrator"] { visibility: visible; opacity: 1; }
