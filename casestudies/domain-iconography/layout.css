@@ -69,8 +69,8 @@
 .cs-layout .old-specimen { padding: 0; }
 .cs-layout .old-row { padding-block: 2.5rem; }
 .cs-layout .old-row > p { margin-bottom: 1.5rem; font-size: .8rem; color: var(--muted); }
-.cs-layout .old-row > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.cs-layout .old-row :is(img, svg.inline-icon) { width: 36px; height: 36px; image-rendering: auto; min-width: 0; }
+.cs-layout .old-row > div { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); align-items: center; justify-items: center; gap: 8px; }
+
 .cs-layout .principles-heading { max-width: 46rem; margin-bottom: 3rem; }
 .cs-layout .principles-heading h2 { margin-top: 1rem; font-size: clamp(2.6rem,5vw,4.5rem); color: var(--cream); }
 .cs-layout .principles-heading > p:last-child { max-width: 50ch; }
@@ -96,12 +96,9 @@
 @media (max-width:767px) {
  .cs-layout .principles-concepts { gap:2rem; padding-top:2.5rem; }
 }
-.cs-layout .commission-specimen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; aspect-ratio: 1; border-radius: 50%; background: var(--cream); padding: 3rem; color: var(--deep); }
-.cs-layout .commission-icons { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.75rem; max-width: 20rem; margin-bottom: 1rem; }
-.cs-layout .commission-icons > span { flex: 0 0 22%; }
-.cs-layout .commission-icons :is(img, svg.inline-icon) { width: 46px; height: 46px; margin: auto; }
-.cs-layout .commission-number { font-size: clamp(5rem,11vw,10rem); font-weight: 500; letter-spacing: -.07em; line-height: 1; }
-.cs-layout .commission-label { font-size: .9rem; line-height: 1.5; margin-top: 1rem; }
+.cs-layout .specialist-search { aspect-ratio: 1; }
+.cs-layout .specialist-scene { display: block; width: 100%; height: auto; overflow: hidden; }
+.cs-layout .specialist-dim { opacity: .64; }
 .cs-layout .priority-intro { align-items: flex-start; }
 .cs-layout .priority-list { list-style: none; padding: 0; margin-top: 3rem; }
 .cs-layout .priority-list li { display: flex; gap: 2.5rem; align-items: center; padding-block: 2rem; border-top: 1px solid #26262630; }
@@ -168,6 +165,8 @@
 .cs-layout .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
 .cs-layout .footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
 .cs-layout .footer-links a { color: inherit; }
+.cs-layout .footer-links .tool-icon { width: 2.5rem; height: 2.5rem; }
+.cs-layout .footer-links .tool-icon > img { width: 2rem; height: 2rem; object-fit: contain; border-radius: .25rem; }
 .cs-layout .icon-dialog { width: min(90%,34rem); max-height: 90svh; border: 0; background: var(--cream); color: var(--ink); padding: 2rem; overflow: auto; }
 .cs-layout .icon-dialog::backdrop { background: #002e1ee0; }
 .cs-layout .dialog-close { display: block; margin-left: auto; padding: .5rem 0 .5rem 1rem; min-height: 44px; background: transparent; border: 0; font-size: .85rem; }
@@ -187,14 +186,12 @@
   .cs-layout .split-row { gap: 3rem; }
   .cs-layout .old-specimen { padding: 0; }
   .cs-layout .old-row > div { gap: .7rem; flex-wrap: nowrap; }
-  .cs-layout .old-row :is(img, svg.inline-icon) { width: 28px; height: 28px; }
+
   .cs-layout .priority-icons { --priority-icon-size: 24px; --priority-icon-gap: 24px; }
   .cs-layout .growth-family { gap: 1.25rem; }
   .cs-layout .family-root::after { width: 1.25rem; right: -1.25rem; }
   .cs-layout .family-children { gap: 1rem; padding-left: 1rem; }
   .cs-layout .family-children :is(img, svg.inline-icon) { width: 36px; height: 36px; }
-  .cs-layout .commission-specimen { padding: 2rem; }
-  .cs-layout .commission-icons { gap: 1rem; }
 }
 @media (max-width: 47.99rem) {
   .cs-layout { font-size: 1.0625rem; --visual-band-height: 20rem; }
@@ -215,7 +212,7 @@
   .cs-layout .project-meta { gap: 2rem; margin-top: 2.5rem; padding-top: 2rem; }
   .cs-layout .old-specimen { padding: 0; }
   .cs-layout .old-row > div { gap: .75rem; justify-content: space-between; flex-wrap: nowrap; }
-  .cs-layout .old-row :is(img, svg.inline-icon) { width: 26px; height: 26px; }
+
   .cs-layout .old-row { padding-block: 1.5rem; }
   .cs-layout .principles-heading { margin-bottom: 2rem; }
   .cs-layout .principle-chapter { flex-direction: column; align-items: stretch; padding-block: 2rem; gap: 2rem; }
@@ -226,10 +223,7 @@
   .cs-layout .principle-artworks { min-height: 10rem; padding: .65rem; gap: .4rem; }
   .cs-layout .principle-artworks :is(img, svg.inline-icon) { width: calc((100% - .4rem) / 2); }
   .cs-layout .example-label { font-size: .75rem; padding: .45rem .65rem; gap: .45rem; }
-  .cs-layout .commission-specimen { width: min(100%,390px); align-self: center; }
-  .cs-layout .commission-number { font-size: 6rem; }
-  .cs-layout .commission-icons { gap: 1.25rem; }
-  .cs-layout .commission-icons :is(img, svg.inline-icon) { width: 36px; height: 36px; }
+  .cs-layout .specialist-search { width: min(100%,390px); align-self: center; }
   .cs-layout .priority-list li { flex-wrap: wrap; gap: 1rem; }
   .cs-layout .priority-list li > p { max-width: none; flex-basis: calc(100% - 3rem); font-size: 1rem; }
   .cs-layout .priority-icons { justify-content: flex-start; flex-basis: 100%; margin-left: 0; padding-left: 32px; margin-top: .75rem; }
@@ -262,8 +256,6 @@
   .cs-layout .icon-dialog { padding: 1.5rem; }
   .cs-layout .hero-specimen { gap: clamp(1rem,5vw,2rem); }
   .cs-layout .meta-group { flex-basis: 100%; }
-  .cs-layout .commission-icons { gap: .75rem; }
-  .cs-layout .commission-label { overflow-wrap: anywhere; }
   .cs-layout .result dd.result-year { white-space: normal; }
   .cs-layout .show-all { max-width: 100%; }
   .cs-layout .show-all span { margin-left: .5rem; }
@@ -284,10 +276,7 @@
   .cs-layout .hero-specimen :is(img, svg.inline-icon) { width: 56px; }
   .cs-layout .old-specimen { padding: 0; }
   .cs-layout .old-row > div { gap: .5rem; }
-  .cs-layout .old-row :is(img, svg.inline-icon) { width: 24px; height: 24px; }
-  .cs-layout .commission-specimen { padding: 1.5rem; }
-  .cs-layout .commission-number { font-size: 5rem; }
-  .cs-layout .commission-label { font-size: .8rem; }
+
 }
 
 /* Category navigation replaces the gallery form. */
@@ -314,3 +303,18 @@
 .cs-layout .screen-test .listing-phone-screen img { display:block; width:100%; height:100%; max-width:none; object-fit:contain; }
 .cs-layout .screen-test .listing-phone-cover { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
 @media(max-width:767px) { .cs-layout .screen-test .listing-phone { width:min(100%,300px); } }
+
+/* App icons: colour on pointer hover and keyboard focus. */
+.cs-layout .tools-list.tool-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 0; list-style: none; }
+.cs-layout .tool-icons li { margin: 0; padding: 0; }
+.cs-layout .tool-icon { position: relative; display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; border-radius: .75rem; }
+.cs-layout .tool-icon > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: .65rem; filter: grayscale(1); opacity: .55; transition: filter 180ms ease, opacity 180ms ease; }
+.cs-layout .tool-icon:hover > img, .cs-layout .tool-icon:focus-visible > img { filter: grayscale(0); opacity: 1; }
+.cs-layout .tool-icon:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.cs-layout .tool-icon .tool-label { position: absolute; z-index: 10; top: calc(100% + .5rem); left: 0; display: block; width: max-content; max-width: min(19rem, 75vw); padding: 0; background: transparent; color: #999; font-size: .75rem; font-weight: 400; line-height: 1.4; text-align: left; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 180ms ease; }
+.cs-layout .tool-icon:hover .tool-label, .cs-layout .tool-icon:focus-visible .tool-label { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .cs-layout .tool-icon > img, .cs-layout .tool-icon .tool-label { transition: none; } }
+
+/* Show each legacy family at its native CSS size in matching columns. */
+.cs-layout .old-row:first-of-type :is(img, svg.inline-icon) { width: 18px; height: 18px; }
+.cs-layout .old-row:last-of-type :is(img, svg.inline-icon) { width: 24px; height: 24px; }

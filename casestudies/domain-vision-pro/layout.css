@@ -315,6 +315,8 @@
 .cs-layout .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
 .cs-layout .footer-links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
 .cs-layout .footer-links a { color: inherit; }
+.cs-layout .footer-links .tool-icon { width: 2.5rem; height: 2.5rem; }
+.cs-layout .footer-links .tool-icon > img { width: 2rem; height: 2rem; object-fit: contain; border-radius: .25rem; }
 
 @media (min-width: 48rem) {
   .cs-layout .feature-article { flex-direction: row; align-items: center; gap: 3rem; }
@@ -435,3 +437,14 @@
 @media (max-width: 48rem) {
   .cs-layout { --context-image: url("images/living-room-960.webp"); --context-image: image-set(url("images/living-room-960.avif") type("image/avif"), url("images/living-room-960.webp") type("image/webp")); }
 }
+
+/* App icons: colour on pointer hover and keyboard focus. */
+.cs-layout .tools-list.tool-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 0; list-style: none; }
+.cs-layout .tool-icons li { margin: 0; padding: 0; }
+.cs-layout .tool-icon { position: relative; display: flex; align-items: center; justify-content: center; width: 3.5rem; height: 3.5rem; border-radius: .75rem; }
+.cs-layout .tool-icon > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: .65rem; filter: grayscale(1); opacity: .55; transition: filter 180ms ease, opacity 180ms ease; }
+.cs-layout .tool-icon:hover > img, .cs-layout .tool-icon:focus-visible > img { filter: grayscale(0); opacity: 1; }
+.cs-layout .tool-icon:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.cs-layout .tool-icon .tool-label { position: absolute; z-index: 10; top: calc(100% + .5rem); left: 0; display: block; width: max-content; max-width: min(19rem, 75vw); padding: 0; background: transparent; color: #999; font-size: .75rem; font-weight: 400; line-height: 1.4; text-align: left; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 180ms ease; }
+.cs-layout .tool-icon:hover .tool-label, .cs-layout .tool-icon:focus-visible .tool-label { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .cs-layout .tool-icon > img, .cs-layout .tool-icon .tool-label { transition: none; } }
