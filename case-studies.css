@@ -1,0 +1,63 @@
+.case-study-content { text-align: left; }
+.case-study-grid { justify-content: flex-start; gap: 24px 2%; }
+.case-studies .card { border-radius: 12px; margin: 0; width: 49%; }
+@media (max-width: 766px) { .case-studies .card { width: 100%; } }
+.case-studies [hidden] { display: none !important; }
+.case-study-tabs {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  justify-content: flex-start;
+  gap: 4px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 24px 0 36px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 2px 2px 5px rgba(0,0,0,.10), inset -2px -2px 4px rgba(255,255,255,.95);
+}
+.case-study-tabs::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--selection-width, 95px);
+  transform: translateX(var(--selection-x, 4px));
+  background: var(--selection-colour, #0EA800);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18);
+
+  z-index: -1;
+}
+.case-study-tabs.is-ready::before {
+  transition: transform 320ms cubic-bezier(.22,1,.36,1), width 320ms cubic-bezier(.22,1,.36,1), background-color 320ms;
+}
+.case-study-tabs button {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 20px;
+  background: transparent;
+  color: #525252;
+  font: 500 16px/1.25 Roboto, Arial, sans-serif;
+  cursor: pointer;
+}
+.case-study-tabs button[aria-selected="true"] { color: #fff; }
+.case-study-tabs button:hover:not([aria-selected="true"]) { background: #00000006; color: #171717; }
+.case-studies :focus-visible { outline: 3px solid #005837; outline-offset: 4px; }
+.case-studies .paine { box-sizing: border-box; background: linear-gradient(transparent, rgba(0,0,0,.85)); padding-top: 32px; }
+.case-studies .card:focus-visible .view { opacity: 1; }
+.case-studies #c_optus { background-image: url('images/portfolio/two.png'); }
+.case-studies #c_asos { background-image: url('images/portfolio/four.png'); }
+.case-studies #c_incent { background-image: url('images/portfolio/three.png'); }
+.case-studies #c_mailplus { background-image: url('images/portfolio/one.png'); }
+.iconography-case-study-card .zoom { background-image: url('casestudies/domain-iconography/images/domain-iconography-social.jpg'); background-position: center; background-color: #F2EEE3; }
+.virgin-case-study-card .zoom { background-image: url('casestudies/virgin/images/tile.jpg'); background-position: center; }
+@media (max-width: 480px) {
+  .case-study-tabs button { font-size: 14px; padding: 12px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-study-tabs.is-ready::before, .case-studies .zoom, .case-studies .overlay, .case-studies .paine, .case-studies .view { transition: none; }
+}

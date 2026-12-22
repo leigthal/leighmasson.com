@@ -1,4 +1,7 @@
+<!doctype html>
+<html lang="en-AU">
 <head>
+<meta charset="utf-8">
 
 <link rel="stylesheet" href="./rotating.css">
 
@@ -51,7 +54,14 @@ If you have any questions about the construction of this site, I'd love to help 
 -->
 
 
-<title>Leigh Masson Creative</title>
+<title>Leigh Masson — Product &amp; UX Designer</title>
+<meta name="description" content="Product and UX design by Leigh Masson. Explore case studies for Domain, Optus Sport, ASOS, Incent and Mailplus.">
+<link rel="canonical" href="https://www.leighmasson.com/">
+<meta property="og:title" content="Leigh Masson — Product &amp; UX Designer">
+<meta property="og:description" content="Explore Leigh Masson’s product and UX design work, from property search to cross-platform experiences.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.leighmasson.com/">
+<meta property="og:image" content="https://www.leighmasson.com/casestudies/domain-iconography/images/domain-iconography-social.jpg">
 
 
 <link rel="stylesheet" href="universal.css">
@@ -60,7 +70,7 @@ If you have any questions about the construction of this site, I'd love to help 
 <link rel="stylesheet" href="1920.css">
 
 
-<meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
 .domain-case-study-card .zoom { background-image: url("casestudies/domain-vision-pro/images/domain-comparison-640.webp"); background-position: center; background-color: #005837; }
@@ -68,6 +78,11 @@ If you have any questions about the construction of this site, I'd love to help 
 .domain-case-study-card:hover .overlay, .domain-case-study-card:focus-visible .overlay { background: rgba(0, 88, 55, .6); }
 .domain-case-study-card:focus-visible .view { opacity: 1; }
 </style>
+<link rel="stylesheet" href="case-studies.css">
+<script src="case-studies.js" defer></script>
+<link rel="stylesheet" href="clients.css">
+<script src="clients.js?v=3" defer></script>
+<link rel="stylesheet" href="tools.css?v=2">
 </head>
 
 <body>
@@ -137,46 +152,66 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 
-<div class="section"><h2>Case Studies</h2>
+<section class="section happy-clients" id="happy-clients" aria-labelledby="clients-caption"><div class="container">
+<div class="client-marquee" tabindex="0" aria-label="Client logos. Hover or focus to pause."><div class="client-marquee-track"><div class="client-marquee-group"><span class="client-logo wide"><img src="images/client/costar.png" alt="CoStar Group" draggable="false"></span><span class="client-logo padded"><img src="images/client/domain.png" alt="Domain" draggable="false"></span><span class="client-logo "><img src="images/client/cre.svg" alt="Commercial Real Estate" draggable="false"></span><span class="client-logo wide"><img src="images/client/allhomes.svg" alt="Allhomes" draggable="false"></span><span class="client-logo legacy"><img src="images/client/stan.png" alt="Stan" draggable="false"></span><span class="client-logo legacy"><img src="images/client/optussport.png" alt="Optus Sport" draggable="false"></span><span class="client-logo legacy"><img src="images/client/bigpondmovies.png" alt="BigPond Movies" draggable="false"></span><span class="client-logo legacy"><img src="images/client/mailplus.png" alt="Mailplus" draggable="false"></span><span class="client-logo legacy"><img src="images/client/sumosalad.png" alt="SumoSalad" draggable="false"></span><span class="client-logo legacy"><img src="images/client/glamazon.png" alt="Glamazon" draggable="false"></span><span class="client-logo legacy"><img src="images/client/incent.png" alt="Incent" draggable="false"></span></div><div class="client-marquee-group" aria-hidden="true"><span class="client-logo wide"><img src="images/client/costar.png" alt="" draggable="false"></span><span class="client-logo padded"><img src="images/client/domain.png" alt="" draggable="false"></span><span class="client-logo "><img src="images/client/cre.svg" alt="" draggable="false"></span><span class="client-logo wide"><img src="images/client/allhomes.svg" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/stan.png" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/optussport.png" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/bigpondmovies.png" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/mailplus.png" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/sumosalad.png" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/glamazon.png" alt="" draggable="false"></span><span class="client-logo legacy"><img src="images/client/incent.png" alt="" draggable="false"></span></div></div></div>
+<div class="client-marquee-footer"><h2 id="clients-caption">Happy Clients</h2></div>
+</div></section>
 
-<div class="container flex">
- <a href="casestudies/domain-vision-pro/" class="card domain-case-study-card">
+<div class="section case-studies" id="case-studies"><div class="container case-study-content"><h2>Case Studies</h2>
+
+<div class="case-study-tabs" aria-label="Case study categories" hidden>
+  <button type="button" id="tab-domain" data-category="domain">Domain</button>
+  <button type="button" id="tab-historical" data-category="historical">Historical</button>
+  <button type="button" id="tab-side-projects" data-category="side-projects">Side projects</button>
+</div>
+
+<div class="flex case-study-grid" id="case-study-panel">
+ <a href="casestudies/domain-vision-pro/" class="card domain-case-study-card" data-category="domain">
     <div class="overlay"><span class="view">View Case Study</span></div>
     <div class="paine"><strong>Domain / Apple Vision Pro</strong><br>A new vision for property.</div>
     <div class="zoom"></div>
   </a>
 
- <a href="casestudies/optussport/index.html" class="card">
+  <a href="casestudies/domain-iconography/" class="card iconography-case-study-card" data-category="domain">
+    <div class="overlay"><span class="view">View Case Study</span></div>
+    <div class="paine"><strong>Domain / Iconography</strong><br>Giving a new Domain an iconic new home.</div>
+    <div class="zoom"></div>
+  </a>
+
+ <a href="casestudies/optussport/index.html" class="card" data-category="historical">
         <div class="overlay" id="o_optus"><span class="view">View Case Study</span></div>
     <div class="paine"><strong>Optus Sport</strong><br>Designing A Cross Platform Experience</div>
     <div class="zoom" id="c_optus"></div>
   </a>
   
-  <a href="casestudies/asos/index.html" class="card">
+  <a href="casestudies/asos/index.html" class="card" data-category="historical">
         <div class="overlay" id="o_asos"><span class="view">View Case Study</span></div>
     <div class="paine"><strong>Asos</strong><br>Improving Conversion</div>
     <div class="zoom" id="c_asos"></div>
   </a>
   
-  <a href="casestudies/incent/index.html" class="card">
+  <a href="casestudies/incent/index.html" class="card" data-category="historical">
         <div class="overlay" id="o_incent"><span class="view">View Case Study</span></div>
     <div class="paine"><strong>Incent</strong><br>Optimising The Onboarding Funnel</div>
     <div class="zoom" id="c_incent"></div>
   </a>
   
-  <a href="casestudies/mailplus/index.html" class="card">
+  <a href="casestudies/mailplus/index.html" class="card" data-category="historical">
         <div class="overlay" id="o_mailplus"><span class="view">View Case Study</span></div>
     <div class="paine"><strong>Mailplus</strong><br>The Challenge of Mobile Logistics</div>
     <div class="zoom" id="c_mailplus"></div>
   </a>
   
+  <a href="casestudies/virgin/" class="card virgin-case-study-card" data-category="side-projects">
+    <div class="overlay"><span class="view">View Case Study</span></div>
+    <div class="paine"><strong>Virgin Active</strong><br>What does it mean to V Active?</div>
+    <div class="zoom"></div>
+  </a>
+
 </div>
 	
 </div>
-
-
-
-
+</div><!-- /case-study-content -->
 
 <div class="section">
 
@@ -205,26 +240,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 
-<div class="section"><h2>Happy Clients</h2>
-
-<div class="container flex">
-<img src="images/client/stan.png" class="client">
-<img src="images/client/optussport.png" class="client">
-<img src="images/client/bigpondmovies.png" class="client">
-<img src="images/client/mailplus.png" class="client">
-<img src="images/client/sumosalad.png" class="client">
-<img src="images/client/glamazon.png" class="client">
-<img src="images/client/incent.png" class="client">
-</div>
-
-</div>
 
 
-
-
-
-
-<div class="section weapons">
+<div class="section weapons" id="weapons-of-choice">
     
     
 <h2>Weapons of Choice</h2>
@@ -232,24 +250,36 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <div class="container flex weapons">
 
-<div class="icon sketch"></div>
-<div class="icon flinto"></div>
-<div class="icon photoshop"></div>
-<div class="icon Experience-design"></div>
-<div class="icon aftereffects"></div>
-<div class="icon finalcut"></div>
+<div class="icon tool-icon" role="img" aria-label="Figma" data-tool="figma" tabindex="0"><img src="images/tools/figma-96.png" alt=""></div>
+<div class="icon tool-icon" role="img" aria-label="Claude" data-tool="claude" tabindex="0"><img src="images/tools/claude.svg" alt=""></div>
+<div class="icon tool-icon" role="img" aria-label="Codex" data-tool="codex" tabindex="0"><img src="images/tools/codex.svg" alt=""></div>
+<div class="icon tool-icon" role="img" aria-label="Webflow" data-tool="webflow" tabindex="0"><img src="images/tools/webflow.svg" alt=""></div>
+<div class="icon tool-icon" role="img" aria-label="Xcode" data-tool="xcode" tabindex="0"><img src="images/tools/xcode-96.png" alt=""></div>
+
+<div class="icon sketch" role="img" aria-label="Sketch" data-tool="sketch" tabindex="0"></div>
+<div class="icon flinto" role="img" aria-label="Flinto" data-tool="flinto" tabindex="0"></div>
+<div class="icon photoshop" role="img" aria-label="Photoshop" data-tool="photoshop" tabindex="0"></div>
+<div class="icon Experience-design" role="img" aria-label="Experience Design" data-tool="xd" tabindex="0"></div>
+<div class="icon aftereffects" role="img" aria-label="After Effects" data-tool="aftereffects" tabindex="0"></div>
+<div class="icon finalcut" role="img" aria-label="Final Cut Pro" data-tool="finalcut" tabindex="0"></div>
 
 
-<div class="divider"></div>
-<!--/invisible divider ensures information and descriptions go to next line in the flex box-->
+<div class="tool-descriptions">
+<div class="tool-description" data-description="figma"><h3>Figma</h3><p>Design, prototype and pick it apart together. One file, fewer handoffs.</p></div>
+<div class="tool-description" data-description="claude"><h3>Claude</h3><p>A sounding board for messy ideas. Useful for finding the point and cutting the waffle.</p></div>
+<div class="tool-description" data-description="codex"><h3>Codex</h3><p>Turns design intent into working code. Less repetitive work, more room to experiment.</p></div>
+<div class="tool-description" data-description="webflow"><h3>Webflow</h3><p>Design in the browser, right down to the details. Responsive sites without wrestling a framework.</p></div>
+<div class="tool-description" data-description="xcode"><h3>Xcode</h3><p>Where Apple ideas become real apps. Build it, run it and see how it feels.</p></div>
 
-<span class="p1"><h3>Sketch</h3><p>UX and UI designers love Sketch. It evolves with the latest mobile design trends.</p></span>
-<span class="p2"><h3>Flinto</h3><p>Prototypes that look and feel just like the real native apps.</p></span>
-<span class="p3"><h3>Photoshop</h3><p>A relic and beast, but worthwhile tool web design, print and for when pixels need pushing</p></span>
-<span class="p4"><h3>Experience Design</h3><p>Handles complex multi page prototypes with ease. Useful for mapping advanced B2B client portals</p></span>
-<span class="p5"><h3>After Effects</h3><p>Fine tune micro interactions, motion graphics and animations. You never know when the product will need it.</p></span>
-<span class="p6"><h3>Final Cut Pro</h3><p>Promotional videos, demonstrations and cinematography. FCP is the most streamlined editing software out there</p></span>
 
+<div class="tool-description" data-description="sketch"><h3>Sketch</h3><p>UX and UI designers love Sketch. It evolves with the latest mobile design trends.</p></div>
+<div class="tool-description" data-description="flinto"><h3>Flinto</h3><p>Prototypes that look and feel just like the real native apps.</p></div>
+<div class="tool-description" data-description="photoshop"><h3>Photoshop</h3><p>A relic and beast, but worthwhile tool web design, print and for when pixels need pushing</p></div>
+<div class="tool-description" data-description="xd"><h3>Experience Design</h3><p>Handles complex multi page prototypes with ease. Useful for mapping advanced B2B client portals</p></div>
+<div class="tool-description" data-description="aftereffects"><h3>After Effects</h3><p>Fine tune micro interactions, motion graphics and animations. You never know when the product will need it.</p></div>
+<div class="tool-description" data-description="finalcut"><h3>Final Cut Pro</h3><p>Promotional videos, demonstrations and cinematography. FCP is the most streamlined editing software out there</p></div>
+
+</div><!-- /tool-descriptions -->
 </div><!--/ weapons div-->
 
 
@@ -312,3 +342,4 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="parallax.js"></script>
 
 </body>
+</HTML>

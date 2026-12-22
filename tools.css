@@ -1,0 +1,47 @@
+#weapons-of-choice .container.weapons { gap: 16px; }
+#weapons-of-choice .icon { flex: 0 0 64px; width: 64px; height: 80px; }
+#weapons-of-choice .tool-icon { display: flex; align-items: center; justify-content: center; }
+#weapons-of-choice .tool-icon img { width: 48px; height: 48px; object-fit: contain; filter: grayscale(1); opacity: .55; transition: filter 220ms, opacity 220ms, transform 220ms; }
+#weapons-of-choice .tool-icon:hover img, #weapons-of-choice .tool-icon:focus-visible img { filter: none; opacity: 1; transform: scale(1.1); }
+#weapons-of-choice .tool-icon:focus-visible { outline: 2px solid #005837; outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { #weapons-of-choice .tool-icon img { transition: none; } }
+
+/* All descriptions share a grid cell; the longest copy reserves its full height. */
+#weapons-of-choice .tool-descriptions {
+ display: grid;
+ flex: 0 0 100%;
+ margin-top: 16px;
+ text-align: center;
+}
+#weapons-of-choice .tool-description {
+ grid-area: 1 / 1;
+ display: block;
+ visibility: hidden;
+ opacity: 0;
+ width: min(100%, 640px);
+ justify-self: center;
+}
+#weapons-of-choice .tool-description h3 { margin: 0 0 12px; }
+#weapons-of-choice .tool-description p { margin: 0; line-height: 1.5; }
+#weapons-of-choice .container:has([data-tool="figma"]:hover) [data-description="figma"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="figma"]:focus-visible) [data-description="figma"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="claude"]:hover) [data-description="claude"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="claude"]:focus-visible) [data-description="claude"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="codex"]:hover) [data-description="codex"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="codex"]:focus-visible) [data-description="codex"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="webflow"]:hover) [data-description="webflow"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="webflow"]:focus-visible) [data-description="webflow"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="xcode"]:hover) [data-description="xcode"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="xcode"]:focus-visible) [data-description="xcode"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="sketch"]:hover) [data-description="sketch"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="sketch"]:focus-visible) [data-description="sketch"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="flinto"]:hover) [data-description="flinto"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="flinto"]:focus-visible) [data-description="flinto"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="photoshop"]:hover) [data-description="photoshop"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="photoshop"]:focus-visible) [data-description="photoshop"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="xd"]:hover) [data-description="xd"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="xd"]:focus-visible) [data-description="xd"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="aftereffects"]:hover) [data-description="aftereffects"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="aftereffects"]:focus-visible) [data-description="aftereffects"] { visibility: visible; opacity: 1; }
+#weapons-of-choice .container:has([data-tool="finalcut"]:hover) [data-description="finalcut"],
+#weapons-of-choice .container:not(:has([data-tool]:hover)):has([data-tool="finalcut"]:focus-visible) [data-description="finalcut"] { visibility: visible; opacity: 1; }
