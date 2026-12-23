@@ -18,6 +18,41 @@
   clearNav();
   if ('ResizeObserver' in window) new ResizeObserver(clearNav).observe(nav);
 
+  // The rebrand photograph is part of the cream hero, while the icon field
+  // uses its own solid forest-green background.
+  const navSections = [...root.querySelectorAll('#case-study > header, #case-study > section, #case-study > .icon-field, .portfolio-footer')];
+  const navBands = navSections.map(section => ({
+    section,
+    theme: section.matches('.band-deep, .icon-field') ? 'forest'
+      : section.matches('.hero, .band-cream') ? 'cream' : 'white',
+  }));
+  const updateNavTheme = () => {
+    const line = nav.getBoundingClientRect().bottom + 1;
+    const band = navBands.find(({ section }) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= line && bounds.bottom > line;
+    });
+    const theme = band?.theme || 'white';
+    if (nav.dataset.navTheme !== theme) nav.dataset.navTheme = theme;
+  };
+  let navFrame = 0;
+  const scheduleNavTheme = () => {
+    if (navFrame) return;
+    navFrame = requestAnimationFrame(() => {
+      navFrame = 0;
+      updateNavTheme();
+    });
+  };
+  window.addEventListener('scroll', scheduleNavTheme, { passive: true });
+  window.addEventListener('resize', scheduleNavTheme, { passive: true });
+  window.addEventListener('pageshow', scheduleNavTheme);
+  window.visualViewport?.addEventListener('resize', scheduleNavTheme, { passive: true });
+  if ('ResizeObserver' in window) {
+    const navResize = new ResizeObserver(scheduleNavTheme);
+    [nav, ...navSections].forEach(element => navResize.observe(element));
+  }
+  updateNavTheme();
+
   // No hidden start state: a failed animation leaves the complete composition visible.
   const animations = new Set();
   const animate = (el, frames, options) => {

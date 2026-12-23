@@ -41,6 +41,7 @@
   let dragging = null;
   let dragFrame = 0;
   let motionFrame = 0;
+  let goalOpenTimer = 0;
   const listen = (target, name, handler, options = {}) => target.addEventListener(name, handler, { ...options, signal: events.signal });
   const limit = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
@@ -314,7 +315,27 @@
         reopen.hidden = true;
         target.closest('.opening-scene').append(reopen);
         state.reopen = reopen;
-        listen(reopen, 'click', () => setClosed(state, false));
+        const openGoal = focus => {
+          clearTimeout(goalOpenTimer);
+          goalOpenTimer = 0;
+          setClosed(state, false, { focus });
+        };
+        listen(reopen, 'click', () => openGoal(true));
+        if (!reduced.matches) {
+          // Start at the same fully closed state used by the interactive window.
+          state.closed = true;
+          state.progress = 1;
+          target.inert = true;
+          target.setAttribute('aria-hidden', 'true');
+          reopen.hidden = false;
+          paintClosure(state);
+          goalOpenTimer = window.setTimeout(() => {
+            openGoal(document.activeElement === reopen);
+          }, 4000);
+          listen(reduced, 'change', () => {
+            if (reduced.matches && goalOpenTimer) openGoal(document.activeElement === reopen);
+          });
+        }
       }
       states.push(state);
       target.append(controls);
@@ -449,6 +470,7 @@
   updateContext();
   sync();
   document.body.windowControlsCleanup = () => {
+    clearTimeout(goalOpenTimer);
     stop(); events.abort(); observer.disconnect(); contextObserver?.disconnect(); cancelAnimationFrame(motionFrame); launcher.remove();
     states.forEach(state => {
       state.reopen?.remove();

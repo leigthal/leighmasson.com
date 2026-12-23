@@ -546,3 +546,55 @@
   };
   configure();
 })();
+
+/* Select the section at the lower edge of the sticky portfolio navigation. */
+(() => {
+  const nav = document.querySelector('.portfolio-nav');
+  const sections = [...document.querySelectorAll('#case-study > header, #case-study > section, .portfolio-footer')];
+  const vision = document.querySelector('.vision-showcase');
+  const backdrop = vision?.querySelector('.vision-backdrop');
+  if (!nav || !sections.length) return;
+
+  const update = () => {
+    const line = nav.getBoundingClientRect().bottom + 1;
+    const section = sections.find(element => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.top <= line && bounds.bottom > line;
+    });
+    let theme = 'white';
+    if (section?.classList.contains('hero')) theme = 'hero';
+    else if (section === vision) {
+      theme = backdrop && backdrop.getBoundingClientRect().bottom > line ? 'vision' : 'cream';
+    } else if (section?.classList.contains('band-deep')) theme = 'forest';
+    else if (section?.classList.contains('discovery')) theme = 'cream';
+    else if (section?.classList.contains('ios-recognition')) theme = 'oak';
+
+    if (nav.dataset.navTheme !== theme) nav.dataset.navTheme = theme;
+    if (vision && backdrop) {
+      const navHeight = nav.getBoundingClientRect().height;
+      const clip = Math.max(0, Math.min(navHeight,
+        navHeight + vision.getBoundingClientRect().top - backdrop.getBoundingClientRect().top));
+      const value = `${clip}px`;
+      if (backdrop.style.getPropertyValue('--vision-photo-clip') !== value) {
+        backdrop.style.setProperty('--vision-photo-clip', value);
+      }
+    }
+  };
+
+  let frame = 0;
+  const schedule = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      update();
+    });
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('pageshow', schedule);
+  window.visualViewport?.addEventListener('resize', schedule, { passive: true });
+  const resize = new ResizeObserver(schedule);
+  [nav, ...sections].forEach(element => resize.observe(element));
+  if (backdrop) resize.observe(backdrop);
+  update();
+})();

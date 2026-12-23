@@ -48,7 +48,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #07171270, #07171214 58%, #07171245);
+  background: var(--context-overlay);
 }
 .cs-layout .vision-showcase .vision-backdrop .vision-environment {
   position: absolute;
@@ -69,7 +69,7 @@
   padding-top: clamp(3rem, 9svh, 7rem);
   text-align: center;
   color: #fff;
-  text-shadow: 0 2px 30px #07171266;
+  text-shadow: var(--context-text-shadow);
 }
 .cs-layout .vision-showcase .vision-title h2 {
   margin: 0;
@@ -258,8 +258,7 @@
 }
 .cs-layout .vision-showcase .image-attribution a { color: inherit; }
 
-/* The navigation uses its translucent fill without a backdrop-filter surface.
-   This keeps its labels stable while Safari repaints the moving scene behind it. */
+/* Responsive feature composition. */
 @media (max-width: 47.99rem) {
   .cs-layout .vision-showcase { --vision-nav-height: 4rem; }
   .cs-layout .vision-showcase .vision-title { padding-top: 4rem; }
@@ -651,4 +650,12 @@
   .cs-layout .vision-showcase:not(.is-features-ready) #property-search .feature-static-media {
     padding-top: calc(clamp(20px, 6.1vw, 40px) + 4px);
   }
+}
+
+/* Reserve the same image area throughout entry, pinning and exit.
+   Clip the extension at the section boundary until it scrolls behind the header. */
+.cs-layout .vision-showcase .vision-backdrop > picture,
+.cs-layout .vision-showcase .vision-backdrop::after {
+  top: calc(-1 * var(--vision-nav-height));
+  clip-path: inset(var(--vision-photo-clip, var(--vision-nav-height)) 0 0);
 }

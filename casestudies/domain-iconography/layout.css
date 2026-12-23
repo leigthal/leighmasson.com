@@ -32,11 +32,38 @@
 .cs-layout .copy h2 { margin-bottom: 1.8rem; }
 .cs-layout .skip-link { position: absolute; top: -10rem; left: 1rem; z-index: 100; padding: .5rem 1rem; background: white; }
 .cs-layout .skip-link:focus { top: 1rem; }
-.cs-layout .portfolio-nav { position: sticky; top: 0; z-index: 30; background: #fffffff5; backdrop-filter: blur(16px); border-bottom: 1px solid #26262612; }
+/* Keep the navigation in the same palette as the section below it. */
+.cs-layout .portfolio-nav {
+  --nav-fill: #fff;
+  --nav-ink: var(--ink);
+  --nav-muted: var(--muted);
+  --nav-border: #26262612;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: var(--nav-fill);
+  color: var(--nav-ink);
+  border-bottom: 1px solid var(--nav-border);
+  transition: background-color 300ms ease-in-out, color 300ms ease-in-out, border-color 300ms ease-in-out;
+}
+.cs-layout .portfolio-nav[data-nav-theme="forest"] {
+  --nav-fill: var(--deep);
+  --nav-ink: #fff;
+  --nav-muted: #fff;
+  --nav-border: #ffffff20;
+}
+.cs-layout .portfolio-nav[data-nav-theme="cream"] { --nav-fill: var(--cream); }
+.cs-layout .portfolio-nav :is(.portfolio-link, .portfolio-link span, .nav-project) {
+  transition: color 300ms ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-layout .portfolio-nav,
+  .cs-layout .portfolio-nav :is(.portfolio-link, .portfolio-link span, .nav-project) { transition: none; }
+}
 .cs-layout .nav-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 4.5rem; gap: .4rem 1rem; padding-block: .75rem; }
-.cs-layout .portfolio-link { color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
-.cs-layout .portfolio-link span { color: var(--muted); font-weight: 400; }
-.cs-layout .nav-project { display: flex; align-items: center; gap: 1rem; color: var(--muted); font-size: .8rem; }
+.cs-layout .portfolio-link { color: var(--nav-ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
+.cs-layout .portfolio-link span { color: var(--nav-muted); font-weight: 400; }
+.cs-layout .nav-project { display: flex; align-items: center; gap: 1rem; color: var(--nav-muted); font-size: .8rem; }
 .cs-layout .hero { background: var(--cream); text-align: center; }
 .cs-layout .hero-heading { padding-block: clamp(3.5rem,6vw,5.5rem) 3.5rem; }
 .cs-layout .hero .eyebrow { color: var(--deep); margin-bottom: 1.5rem; }
